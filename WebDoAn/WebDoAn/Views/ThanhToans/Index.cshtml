@@ -1,0 +1,104 @@
+@* @model IEnumerable<WebDoAn.Models.ThanhToan>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.NgayTra)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SoTien)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HinhThuc)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GhiChu)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MaDonMua)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DonMua)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MaNguoiGhi)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NguoiGhi)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.NgayTra)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.SoTien)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.HinhThuc)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.GhiChu)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaDonMua)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.DonMua)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaNguoiGhi)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.NguoiGhi)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.MaThanhToan">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.MaThanhToan">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.MaThanhToan">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table> *@
+@model IEnumerable<ThanhToan>
+@{
+ViewData["Title"] = "Thanh toán";
+}
+<h1>Thanh toán nhà cung cấp</h1>
+@if (User.IsInRole(VaiTro.QuanTriVien) || User.IsInRole(VaiTro.NhanVienMuaHang))
+{
+    <p><a asp-action="Create" class="btn btn-primary">Ghi nhận thanh toán</a></p>
+}
+<table class="table table-striped">
+    <thead><tr><th>Mã</th><th>Ngày trả</th><th>Đơn mua</th><th>Nhà cung cấp</th><th class="text-end">Số tiền</th><th>Hình thức</th><th>Người ghi</th><th></th></tr></thead>
+    <tbody>
+@foreach (var item in Model)
+{
+    <tr>
+        <td>@item.MaThanhToan</td>
+        <td>@item.NgayTra.ToString("dd/MM/yyyy")</td>
+        <td>#@item.MaDonMua</td>
+        <td>@item.DonMua?.NhaCungCap?.TenNhaCungCap</td>
+        <td class="text-end">@item.SoTien.ToString("N0")</td>
+        <td>@item.HinhThuc</td>
+        <td>@item.NguoiGhi?.HoTen</td>
+        <td><a asp-action="Details" asp-route-id="@item.MaThanhToan">Chi tiết</a></td>
+    </tr>
+}
+    </tbody>
+</table>

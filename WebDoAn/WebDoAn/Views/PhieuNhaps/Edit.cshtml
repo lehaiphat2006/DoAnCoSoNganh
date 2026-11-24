@@ -1,0 +1,87 @@
+@* @model WebDoAn.Models.PhieuNhap
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>PhieuNhap</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="MaPhieuNhap" />
+            <div class="form-group">
+                <label asp-for="NgayNhan" class="control-label"></label>
+                <input asp-for="NgayNhan" class="form-control" />
+                <span asp-validation-for="NgayNhan" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="TrangThai" class="control-label"></label>
+                <input asp-for="TrangThai" class="form-control" />
+                <span asp-validation-for="TrangThai" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MaDonMua" class="control-label"></label>
+                <input asp-for="MaDonMua" class="form-control" />
+                <span asp-validation-for="MaDonMua" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="DonMua" class="control-label"></label>
+                <input asp-for="DonMua" class="form-control" />
+                <span asp-validation-for="DonMua" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MaNguoiNhan" class="control-label"></label>
+                <input asp-for="MaNguoiNhan" class="form-control" />
+                <span asp-validation-for="MaNguoiNhan" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="NguoiNhan" class="control-label"></label>
+                <input asp-for="NguoiNhan" class="form-control" />
+                <span asp-validation-for="NguoiNhan" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} *@
+@model PhieuNhap
+@{
+ViewData["Title"] = "Sửa phiếu nhập";
+}
+<h1>Sửa phiếu nhập</h1>
+<hr />
+<div class="row">
+    <div class="col-md-5">
+<form asp-action="Edit">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input type="hidden" asp-for="MaPhieuNhap" />
+    <p>Đơn mua: <strong>#@Model.MaDonMua</strong> (không đổi được)</p>
+    <div class="mb-3">
+        <label asp-for="NgayNhan" class="form-label">Ngày nhận</label>
+        <input asp-for="NgayNhan" class="form-control" type="date" />
+        <span asp-validation-for="NgayNhan" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    <a asp-action="Details" asp-route-id="@Model.MaPhieuNhap" class="btn btn-secondary">Quay lại</a>
+</form>
+</div>
+</div>
+@section Scripts {
+    @{
+await Html.RenderPartialAsync("_ValidationScriptsPartial");
+}
+}
+

@@ -102,7 +102,7 @@ namespace WebDoAn.Controllers
         public IActionResult DoiMatKhau() => View(new DoiMatKhauViewModel());
 
         [HttpPost, Authorize, ValidateAntiForgeryToken]
-        public IActionResult DoiMatKhau(DoiMatKhauViewModel vm)
+        public async Task<IActionResult>  DoiMatKhau(DoiMatKhauViewModel vm)
         {
             if (!ModelState.IsValid) return View(vm);
 
@@ -122,8 +122,41 @@ namespace WebDoAn.Controllers
             }
 
             _context.NguoiDung_DoiMatKhau(ma, MatKhau.MaHoa(vm.MatKhauMoi));
-            TempData["ThanhCong"] = "Đổi mật khẩu thành công.";
-            return RedirectToAction("Index", "Home");
+            //TempData["ThanhCong"] = "Đổi mật khẩu thành công.";
+            //return RedirectToAction("Index", "Home");
+            // Đăng xuất để người dùng đăng nhập lại bằng mật khẩu mới
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            TempData["ThanhCong"] = "Đổi mật khẩu thành công. Hãy đăng nhập lại bằng mật khẩu mới.";
+            return RedirectToAction("DangNhap");
+        }
+
+        // ---------- Quen mat khau ----------
+        [HttpGet, AllowAnonymous]
+        public IActionResult QuenMatKhau() => View(new QuenMatKhauViewModel());
+
+        [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
+        public IActionResult QuenMatKhau(QuenMatKhauViewModel vm)
+        {
+            if (!ModelState.IsValid) return View(vm);
+
+            var user = _context.NguoiDung_TheoTen(vm.TenDangNhap.Trim());
+
+            // Thong bao chung de khong lo tai khoan nao ton tai
+            bool khop = user != null
+                && !string.IsNullOrEmpty(user.Email)
+                && !string.IsNullOrEmpty(user.SoDienThoai)
+                && string.Equals(user.Email.Trim(), vm.Email.Trim(), StringComparison.OrdinalIgnoreCase)
+                && user.SoDienThoai.Trim() == vm.SoDienThoai.Trim();
+
+            if (!khop)
+            {
+                ModelState.AddModelError("", "Thông tin không khớp với tài khoản nào. Hãy liên hệ Quản trị viên để được đặt lại mật khẩu.");
+                return View(vm);
+            }
+
+            _context.NguoiDung_DoiMatKhau(user!.MaNguoiDung, MatKhau.MaHoa(vm.MatKhauMoi));
+            TempData["ThanhCong"] = "Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.";
+            return RedirectToAction("DangNhap");
         }
     }
 }

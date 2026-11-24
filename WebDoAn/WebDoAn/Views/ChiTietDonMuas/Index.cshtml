@@ -1,0 +1,87 @@
+@model IEnumerable<WebDoAn.Models.ChiTietDonMua>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.SanPham.TenSanPham)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SoLuongDat)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DonGia)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ThanhTien)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SoLuongDaNhan)
+            </th>
+            @* <th>
+                @Html.DisplayNameFor(model => model.MaDonMua)
+            </th> *@
+            @* <th>
+                @Html.DisplayNameFor(model => model.DonMua.)
+            </th> *@
+            @* <th>
+                @Html.DisplayNameFor(model => model.MaSanPham)
+            </th> *@
+            
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var c in Model) {
+        @* <tr>
+            <td>
+                @Html.DisplayFor(model => item.SoLuongDat)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.DonGia)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.ThanhTien)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.SoLuongDaNhan)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaDonMua)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.DonMua)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaSanPham)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.SanPham)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.MaChiTietDonMua">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.MaChiTietDonMua">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.MaChiTietDonMua">Delete</a>
+            </td>
+        </tr> *@
+            <tr>
+                <td><a asp-controller="DonMuas" asp-action="Details" asp-route-id="@c.MaDonMua">#@c.MaDonMua</a></td>
+                <td>@c.SanPham?.TenSanPham</td>
+                <td class="text-end">@c.SoLuongDat</td>
+                <td class="text-end">@c.DonGia.ToString("N0")</td>
+                <td class="text-end">@c.ThanhTien.ToString("N0")</td>
+                <td class="text-end">@c.SoLuongDaNhan</td>
+                <td><a asp-action="Details" asp-route-id="@c.MaChiTietDonMua">Chi tiết</a></td>
+            </tr>
+}
+    </tbody>
+</table>

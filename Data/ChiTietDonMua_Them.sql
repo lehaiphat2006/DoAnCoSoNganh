@@ -38,7 +38,7 @@ BEGIN
 	set @MaChiTietDonMua=@MaChiTietDonMua+1
     -- Insert statements for procedure here
 	
-    INSERT INTO ChiTietDonMua(SoLuongDat, DonGia, ThanhTien, SoLuongDaNhan, MaDonMua, MaSanPham)
-    VALUES (@SoLuongDat, @DonGia, @SoLuongDat * @DonGia, @SoLuongDaNhan, @MaDonMua, @MaSanPham);
+    INSERT INTO ChiTietDonMua(MaChiTietDonMua,SoLuongDat, DonGia, ThanhTien, SoLuongDaNhan, MaDonMua, MaSanPham)
+    VALUES (@MaChiTietDonMua,@SoLuongDat, @DonGia, @SoLuongDat * @DonGia, @SoLuongDaNhan, @MaDonMua, @MaSanPham);
 END
 GO

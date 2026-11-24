@@ -1,0 +1,142 @@
+@model WebDoAn.Models.DonMua
+
+@{
+    ViewData["Title"] = "Details";
+    var dong = (List<ChiTietDonMua>)ViewBag.ChiTiet;
+    bool nhap = Model.TrangThai == "Nháp";
+    bool coQuyenSua = User.IsInRole(VaiTro.QuanTriVien) || User.IsInRole(VaiTro.NhanVienMuaHang);
+    bool laQuanLy = User.IsInRole(VaiTro.QuanLyCuaHang);
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>DonMua</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.MaDonMua)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.MaDonMua)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.NgayLap)
+        </dt>
+        <dd class = "col-sm-10">
+        @* @Html.DisplayFor(model => model.NgayLap.ToString("dd/MM/yyyy")) *@
+        @Model.NgayLap.ToString("dd/MM/yyyy")
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.NgayDuKienGiao)
+        </dt>
+        <dd class = "col-sm-10">
+    @* @Html.DisplayFor(model => model.NgayDuKienGiao.ToString("dd/MM/yyyy")) *@
+    @(Model.NgayDuKienGiao?.ToString("dd/MM/yyyy"))
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.TrangThai)
+        </dt>
+        <dd class = "col-sm-10">
+            @* @Html.DisplayFor(model => model.TrangThai) *@
+    <span class="badge bg-info text-dark">@Model.TrangThai</span>
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.TongTien)
+        </dt>
+        <dd class = "col-sm-10">
+    @* @Html.DisplayFor(model => model.TongTien.ToString("N0")) *@
+    @Model.TongTien.ToString("N0")
+        </dd>
+    </dl>
+    @*     <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.MaNhaCungCap)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.MaNhaCungCap)
+        </dd>
+    </dl> *@
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.NhaCungCap.TenNhaCungCap)
+        </dt>
+        <dd class = "col-sm-10">
+            @* @Html.DisplayFor(model => model.NhaCungCap.TenNhaCungCap) *@
+    @Model.NhaCungCap?.TenNhaCungCap
+        </dd>
+    </dl>
+    @*     <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.MaNguoiLap)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.MaNguoiLap)
+        </dd>
+    </dl> *@
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.NguoiLap.HoTen)
+        </dt>
+        <dd class = "col-sm-10">
+            @* @Html.DisplayFor(model => model.NguoiLap.HoTen) *@
+    @Model.NguoiLap?.HoTen
+        </dd>
+    </dl>
+</div>
+@* <div>
+    <a asp-action="Edit" asp-route-id="@Model?.MaDonMua">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div> *@
+<div class="mb-3 d-flex gap-2 flex-wrap">
+    @if (coQuyenSua && nhap)
+    {
+        <a asp-action="Edit" asp-route-id="@Model.MaDonMua" class="btn btn-warning">Sửa</a>
+        <a asp-action="Delete" asp-route-id="@Model.MaDonMua" class="btn btn-outline-danger">Xóa</a>
+        <form asp-action="GuiDuyet" asp-route-id="@Model.MaDonMua" method="post">
+            <button class="btn btn-success" type="submit">Gửi duyệt</button>
+        </form>
+    }
+    @if (laQuanLy && Model.TrangThai == "Chờ duyệt")
+    {
+        <form asp-action="Duyet" asp-route-id="@Model.MaDonMua" method="post"><button class="btn btn-success" type="submit">Duyệt đơn</button></form>
+    }
+    @if (laQuanLy && (Model.TrangThai == "Nháp" || Model.TrangThai == "Chờ duyệt" || Model.TrangThai == "Đã duyệt"))
+    {
+        <form asp-action="Huy" asp-route-id="@Model.MaDonMua" method="post" onsubmit="return confirm('Hủy đơn mua này?');"><button class="btn btn-danger" type="submit">Hủy đơn</button></form>
+    }
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</div>
+
+<h4>Sản phẩm trong đơn</h4>
+@if (coQuyenSua && nhap)
+{
+    <p><a asp-controller="ChiTietDonMuas" asp-action="Create" asp-route-maDonMua="@Model.MaDonMua" class="btn btn-primary btn-sm">Thêm sản phẩm</a></p>
+}
+<table class="table table-sm">
+    <thead><tr><th>Sản phẩm</th><th class="text-end">SL đặt</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th><th class="text-end">Đã nhận</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var c in dong)
+        {
+            <tr>
+                <td>@c.SanPham?.TenSanPham</td>
+                <td class="text-end">@c.SoLuongDat</td>
+                <td class="text-end">@c.DonGia.ToString("N0")</td>
+                <td class="text-end">@c.ThanhTien.ToString("N0")</td>
+                <td class="text-end">@c.SoLuongDaNhan</td>
+                <td>
+                    @if (coQuyenSua && nhap)
+                    {
+                        <a asp-controller="ChiTietDonMuas" asp-action="Edit" asp-route-id="@c.MaChiTietDonMua">Sửa</a>
+                        <span> | </span>
+                        <a asp-controller="ChiTietDonMuas" asp-action="Delete" asp-route-id="@c.MaChiTietDonMua">Xóa</a>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!dong.Any())
+        {
+            <tr><td colspan="6" class="text-muted">Chưa có sản phẩm nào.</td></tr>
+        }
+    </tbody>
+</table>

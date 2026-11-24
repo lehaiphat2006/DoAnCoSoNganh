@@ -6,7 +6,7 @@ using WebDoAn.Data;
 using WebDoAn.Models;
 using WebDoAn.Services;
 // Trang quan ly nguoi dung: chi Quan tri vien
-//[Authorize(Roles = VaiTro.QuanTriVien)]
+[Authorize(Roles = VaiTro.QuanTriVien)]
 public class NguoiDungsController : Controller
 {
     private readonly AppDbContext _context;

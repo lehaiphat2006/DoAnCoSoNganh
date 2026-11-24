@@ -163,4 +163,13 @@ SELECT N'Chuột Logitech không dây (mẫu)', N'Chuột văn phòng', 250000, 
   (SELECT MaDonViTinh FROM DonViTinh WHERE TenDonViTinh=N'Cái');
 
 
- SELECT * FROM NhaCungCap
+ /* ---------- Tai khoan mau  ---------- */
+IF NOT EXISTS (SELECT 1 FROM NguoiDung)
+BEGIN
+INSERT INTO NguoiDung(MaNguoiDung,TenDangNhap, MatKhauMaHoa, HoTen, VaiTro, KichHoat) VALUES (1,'admin', '100000.yXuFY4EKniM6/w/g4eUjZQ==.KYOzgs9TWQbZP+S3TPoCbhPPvfkvT6/aZvIMnUgB8Eg=', N'Quản trị viên', N'Quản trị viên', 1);
+INSERT INTO NguoiDung(MaNguoiDung,TenDangNhap, MatKhauMaHoa, HoTen, VaiTro, KichHoat) VALUES (2,'muahang', '100000.AsqhbmKxqVFdTWXnIXC6aQ==.wN2gRZANckYX+4tYuP3zz8WbGVyo37DJ+UGn0hOms/s=', N'Nguyễn Văn Mua', N'Nhân viên mua hàng', 1);
+INSERT INTO NguoiDung(MaNguoiDung,TenDangNhap, MatKhauMaHoa, HoTen, VaiTro, KichHoat) VALUES (3,'kho', '100000.LfIAH3K3tIan+Hwo8/5Y6Q==.3DaVjdMSR3vi58GHeo+vtqkilXMOCwqhCv7L2a80Py8=', N'Trần Thị Kho', N'Nhân viên kho', 1);
+INSERT INTO NguoiDung(MaNguoiDung,TenDangNhap, MatKhauMaHoa, HoTen, VaiTro, KichHoat) VALUES (4,'quanly', '100000.S34SYCeBvj54UHiSqsv5/A==.PkEU4sh8aeU5W9JaZ7I3xqy5QmI3ci8pOrpYqcZZG48=', N'Lê Văn Quản', N'Quản lý cửa hàng', 1);
+END
+GO
+SELECT MaNguoiDung, TenDangNhap, HoTen, VaiTro, KichHoat FROM NguoiDung;

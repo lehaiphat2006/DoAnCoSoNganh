@@ -1,0 +1,80 @@
+@* @model IEnumerable<WebDoAn.Models.ChiTietPhieuNhap>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.SoLuongNhan)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MaPhieuNhap)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PhieuNhap)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MaChiTietDonMua)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ChiTietDonMua)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.SoLuongNhan)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaPhieuNhap)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.PhieuNhap)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaChiTietDonMua)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.ChiTietDonMua)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.MaChiTietPhieuNhap">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.MaChiTietPhieuNhap">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.MaChiTietPhieuNhap">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table> *@
+@model IEnumerable<ChiTietPhieuNhap>
+@{
+ViewData["Title"] = "Chi tiết phiếu nhập";
+}
+<h1>Chi tiết phiếu nhập@(ViewBag.MaPhieuNhap != null ? " - phiếu #" + ViewBag.MaPhieuNhap : "")</h1>
+<p class="text-muted">Thêm/sửa/xóa dòng hàng được thực hiện từ trang chi tiết của phiếu nhập (khi phiếu còn ở trạng thái Nháp).</p>
+<table class="table table-striped">
+    <thead><tr><th>Phiếu Nhập</th><th>Sản Phẩm</th><th class="text-end">Số Lượng Nhận</th><th></th></tr></thead>
+    <tbody>
+@foreach (var c in Model)
+{
+    <tr>
+        <td><a asp-controller="PhieuNhaps" asp-action="Details" asp-route-id="@c.MaPhieuNhap">#@c.MaPhieuNhap</a></td>
+        <td>@c.ChiTietDonMua?.SanPham?.TenSanPham</td>
+        <td class="text-end">@c.SoLuongNhan</td>
+        <td><a asp-action="Details" asp-route-id="@c.MaChiTietPhieuNhap">Chi tiết</a></td>
+    </tr>
+}
+    </tbody>
+</table>
+

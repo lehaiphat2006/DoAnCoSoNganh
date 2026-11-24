@@ -1,0 +1,67 @@
+@* @model WebDoAn.Models.ChiTietPhieuNhap
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>ChiTietPhieuNhap</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.SoLuongNhan)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.SoLuongNhan)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.MaPhieuNhap)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.MaPhieuNhap)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.PhieuNhap)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.PhieuNhap)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.MaChiTietDonMua)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.MaChiTietDonMua)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.ChiTietDonMua)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.ChiTietDonMua)
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.MaChiTietPhieuNhap">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div> *@
+@model ChiTietPhieuNhap
+@{
+ViewData["Title"] = "Chi tiết dòng phiếu nhập";
+}
+<h1>Dòng phiếu nhập</h1>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Phiếu nhập</dt>
+    <dd class="col-sm-9"><a asp-controller="PhieuNhaps" asp-action="Details" asp-route-id="@Model.MaPhieuNhap">#@Model.MaPhieuNhap</a></dd>
+    <dt class="col-sm-3">Sản phẩm</dt>
+    <dd class="col-sm-9">@Model.ChiTietDonMua?.SanPham?.TenSanPham</dd>
+    <dt class="col-sm-3">Số lượng nhận</dt>
+    <dd class="col-sm-9">@Model.SoLuongNhan</dd>
+</dl>
+<a asp-controller="PhieuNhaps" asp-action="Details" asp-route-id="@Model.MaPhieuNhap" class="btn btn-secondary">Quay lại phiếu</a>

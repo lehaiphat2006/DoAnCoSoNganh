@@ -1,0 +1,100 @@
+@model IEnumerable<WebDoAn.Models.DonMua>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+@* <p>
+    <a asp-action="Create">Create New</a>
+</p> *@
+@if (User.IsInRole(VaiTro.QuanTriVien) || User.IsInRole(VaiTro.NhanVienMuaHang))
+{
+    <p><a asp-action="Create" class="btn btn-primary">Tạo đơn mua</a></p>
+}
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.MaDonMua)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NgayLap)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NgayDuKienGiao)
+            </th>
+            @* <th>
+                @Html.DisplayNameFor(model => model.MaNhaCungCap)
+            </th> *@
+            <th>
+                @Html.DisplayNameFor(model => model.NhaCungCap.TenNhaCungCap)
+            </th>
+            @* <th>
+                @Html.DisplayNameFor(model => model.MaNguoiLap)
+            </th> *@
+            <th>
+                @Html.DisplayNameFor(model => model.NguoiLap.HoTen)
+			</th>
+            <th>
+                @Html.DisplayNameFor(model => model.TongTien)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TrangThai)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@* @foreach (var item in Model) {
+        <tr>
+                <td>
+                    @Html.DisplayFor(model => item.MaDonMua)
+                </td>
+            <td>
+                    @Html.DisplayFor(model => item.NgayLap.ToString("dd/MM/yyyy"))
+            </td>
+            <td>
+                    @Html.DisplayFor(model => item.NgayDuKienGiao.ToString("dd/MM/yyyy"))
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.TrangThai)
+            </td>
+            <td>
+                    @Html.DisplayFor(model => item.TongTien.ToString("N0"))
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaNhaCungCap)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.NhaCungCap.TenNhaCungCap)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaNguoiLap)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.NguoiLap.HoTen)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.MaDonMua">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.MaDonMua">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.MaDonMua">Delete</a>
+            </td>
+        </tr>
+} *@
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.MaDonMua</td>
+                <td>@item.NgayLap.ToString("dd/MM/yyyy")</td>
+                <td>@(item.NgayDuKienGiao?.ToString("dd/MM/yyyy"))</td>
+                <td>@item.NhaCungCap?.TenNhaCungCap</td>
+                <td>@item.NguoiLap?.HoTen</td>
+                <td class="text-end">@item.TongTien.ToString("N0")</td>
+                <td>@item.TrangThai</td>
+                <td><a asp-action="Details" asp-route-id="@item.MaDonMua">Chi tiết</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,79 @@
+@* @model WebDoAn.Models.ChiTietPhieuNhap
+
+@{
+    ViewData["Title"] = "Delete";
+}
+
+<h1>Delete</h1>
+
+<h3>Are you sure you want to delete this?</h3>
+<div>
+    <h4>WebDoAn.Models.ChiTietPhieuNhap</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.SoLuongNhan)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.SoLuongNhan)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.MaPhieuNhap)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.MaPhieuNhap)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.PhieuNhap)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.PhieuNhap)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.MaChiTietDonMua)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.MaChiTietDonMua)
+        </dd>
+    </dl>
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.ChiTietDonMua)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.ChiTietDonMua)
+        </dd>
+    </dl>
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="MaChiTietPhieuNhap" />
+        <input type="submit" value="Delete" class="btn btn-danger" /> |
+        <a asp-action="Index">Back to List</a>
+    </form>
+</div> *@
+@model ChiTietPhieuNhap
+@{
+ViewData["Title"] = "Xóa dòng hàng nhận";
+}
+<h1>Xóa dòng hàng nhận</h1>
+<h5 class="text-danger">Bạn có chắc muốn xóa mục này?</h5>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Phiếu nhập</dt>
+    <dd class="col-sm-9">#@Model.MaPhieuNhap</dd>
+    <dt class="col-sm-3">Sản phẩm</dt>
+    <dd class="col-sm-9">@Model.ChiTietDonMua?.SanPham?.TenSanPham</dd>
+    <dt class="col-sm-3">Số lượng nhận</dt>
+    <dd class="col-sm-9">@Model.SoLuongNhan</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="MaChiTietPhieuNhap" />
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Details" asp-controller="PhieuNhaps" asp-route-id="@Model.MaPhieuNhap" class="btn btn-secondary">Hủy</a>
+</form>

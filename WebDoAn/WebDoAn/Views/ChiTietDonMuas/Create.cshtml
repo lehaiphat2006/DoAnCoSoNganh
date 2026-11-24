@@ -1,0 +1,37 @@
+@model ChiTietDonMua
+@{
+    ViewData["Title"] = "Thêm sản phẩm vào đơn";
+}
+<h1>Thêm sản phẩm vào đơn</h1>
+<hr />
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Create">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input type="hidden" asp-for="MaDonMua" />
+            <p>Đơn mua: <strong>#@Model.MaDonMua</strong></p>
+            <div class="mb-3">
+                <label asp-for="MaSanPham" class="form-label">Sản phẩm</label>
+                <select asp-for="MaSanPham" class="form-select" asp-items="ViewBag.SanPhams"><option value="">-- Chọn --</option></select>
+                <span asp-validation-for="MaSanPham" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="SoLuongDat" class="form-label">Số lượng đặt</label>
+                <input asp-for="SoLuongDat" class="form-control" min="1" />
+                <span asp-validation-for="SoLuongDat" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="DonGia" class="form-label">Đơn giá</label>
+                <input asp-for="DonGia" class="form-control" min="0" />
+                <span asp-validation-for="DonGia" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Thêm</button>
+            <a asp-controller="DonMuas" asp-action="Details" asp-route-id="@Model.MaDonMua" class="btn btn-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,80 @@
+@model IEnumerable<WebDoAn.Models.PhieuNhap>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+@if (User.IsInRole(VaiTro.NhanVienKho))
+{
+    <p><a asp-action="Create" class="btn btn-primary">Lập phiếu nhập</a></p>
+}
+@* <p>
+    <a asp-action="Create">Create New</a>
+</p> *@
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.MaPhieuNhap)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NgayNhan)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MaDonMua)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DonMua.NhaCungCap.TenNhaCungCap)
+            </th>
+            @* <th>
+                @Html.DisplayNameFor(model => model.MaNguoiNhan)
+            </th> *@
+            <th>
+                @Html.DisplayNameFor(model => model.NguoiNhan.HoTen)
+			</th>
+			<th>
+				@Html.DisplayNameFor(model => model.TrangThai)
+			</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        @* <tr>
+            <td>
+                @Html.DisplayFor(model => item.NgayNhan)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.TrangThai)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaDonMua)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.DonMua)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MaNguoiNhan)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.NguoiNhan)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.MaPhieuNhap">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.MaPhieuNhap">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.MaPhieuNhap">Delete</a>
+            </td>
+        </tr> *@
+            <tr>
+                <td>@item.MaPhieuNhap</td>
+                <td>@item.NgayNhan.ToString("dd/MM/yyyy")</td>
+                <td>#@item.MaDonMua</td>
+                <td>@item.DonMua?.NhaCungCap?.TenNhaCungCap</td>
+                <td>@item.NguoiNhan?.HoTen</td>
+                <td>@item.TrangThai</td>
+                <td><a asp-action="Details" asp-route-id="@item.MaPhieuNhap">Chi tiết</a></td>
+            </tr>
+}
+    </tbody>
+</table>
