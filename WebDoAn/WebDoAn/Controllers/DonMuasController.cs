@@ -48,6 +48,8 @@ namespace WebDoAn.Controllers
             var don = _context.DonMua_CT(id.Value);
             if (don == null) return NotFound();
             ViewBag.ChiTiet = _context.ChiTietDonMua_DS().Where(c => c.MaDonMua == id.Value).ToList();
+            ViewBag.CongNo = CongNoService.TheoDon(_context, maDonMua: id.Value).FirstOrDefault();
+
             return View(don);
         }
 

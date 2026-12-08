@@ -111,6 +111,18 @@
     }
     <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
 </div>
+@{
+    var cn = ViewBag.CongNo as WebDoAn.Models.CongNoDon;
+}
+@if (cn != null)
+{
+    <div class="alert alert-light border">
+        <strong>Công nợ của đơn:</strong>
+        hàng đã nhận <strong>@cn.GiaTriDaNhan.ToString("N0")</strong> ·
+        đã thanh toán <strong>@cn.DaTra.ToString("N0")</strong> ·
+        còn nợ <strong class="@(cn.ConNo > 0 ? "text-danger" : "text-success")">@cn.ConNo.ToString("N0")</strong>
+    </div>
+}
 
 <h4>Sản phẩm trong đơn</h4>
 @if (coQuyenSua && nhap)

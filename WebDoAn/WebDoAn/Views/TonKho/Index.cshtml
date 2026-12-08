@@ -1,0 +1,33 @@
+﻿@model List<WebDoAn.Models.SanPham>
+@{
+    ViewData["Title"] = "Theo dõi tồn kho"; bool chi = ViewBag.ChiDuoiMuc;
+}
+<h1>Theo dõi tồn kho</h1>
+<p>
+    <a asp-action="Index" class="btn @(chi ? "btn-outline-primary" : "btn-primary") btn-sm">Tất cả sản phẩm đang kinh doanh</a>
+    <a asp-action="Index" asp-route-chiDuoiMuc="true" class="btn @(chi ? "btn-primary" : "btn-outline-primary") btn-sm">Chỉ dưới mức tồn tối thiểu</a>
+</p>
+<table class="table table-sm align-middle">
+    <thead><tr><th>Sản phẩm</th><th class="text-end">Tồn hiện tại</th><th class="text-end">Mức tối thiểu</th><th>Tình trạng</th></tr></thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            bool thieu = s.SoLuongTon < s.MucTonToiThieu;
+            <tr class="@(thieu ? "table-warning" : "")">
+                <td>@s.TenSanPham</td>
+                <td class="text-end">@s.SoLuongTon</td>
+                <td class="text-end">@s.MucTonToiThieu</td>
+                <td>@(thieu ? "Cần nhập thêm " + (s.MucTonToiThieu - s.SoLuongTon) : "Đủ")</td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="4" class="text-muted">Không có sản phẩm nào.</td></tr>
+        }
+    </tbody>
+</table>
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}

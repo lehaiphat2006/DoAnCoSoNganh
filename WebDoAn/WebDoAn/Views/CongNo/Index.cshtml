@@ -1,0 +1,47 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model List<WebDoAn.Models.CongNoNhaCungCap>
+@{
+    ViewData["Title"] = "Công nợ nhà cung cấp";
+}
+<h1>Công nợ theo nhà cung cấp</h1>
+<p class="text-muted">Công nợ = giá trị hàng đã nhận (số lượng đã nhận × đơn giá) trừ số tiền đã thanh toán. Chỉ tính đơn đã duyệt trở đi.</p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Nhà cung cấp</th>
+            <th class="text-end">Số đơn</th>
+            <th class="text-end">Giá trị hàng đã nhận</th>
+            <th class="text-end">Đã thanh toán</th>
+            <th class="text-end">Còn nợ</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.TenNhaCungCap</td>
+                <td class="text-end">@item.SoDon</td>
+                <td class="text-end">@item.GiaTriDaNhan.ToString("N0")</td>
+                <td class="text-end">@item.DaTra.ToString("N0")</td>
+                <td class="text-end @(item.ConNo > 0 ? "text-danger fw-bold" : "")">@item.ConNo.ToString("N0")</td>
+                <td><a asp-action="ChiTiet" asp-route-id="@item.MaNhaCungCap">Xem từng đơn</a></td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr class="fw-bold">
+            <td>Tổng cộng</td>
+            <td class="text-end">@Model.Sum(x => x.SoDon)</td>
+            <td class="text-end">@Model.Sum(x => x.GiaTriDaNhan).ToString("N0")</td>
+            <td class="text-end">@Model.Sum(x => x.DaTra).ToString("N0")</td>
+            <td class="text-end">@Model.Sum(x => x.ConNo).ToString("N0")</td>
+            <td></td>
+        </tr>
+    </tfoot>
+</table>

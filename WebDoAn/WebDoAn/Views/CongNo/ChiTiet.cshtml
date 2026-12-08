@@ -1,0 +1,56 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model List<WebDoAn.Models.CongNoDon>
+@{
+    ViewData["Title"] = "Công nợ từng đơn";
+    var ncc = (WebDoAn.Models.NhaCungCap)ViewBag.NhaCungCap;
+}
+<h1>Công nợ: @ncc.TenNhaCungCap</h1>
+<p class="text-muted">Điều khoản thanh toán: @ncc.DieuKhoanThanhToan</p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Đơn</th>
+            <th>Ngày lập</th>
+            <th>Trạng thái</th>
+            <th class="text-end">Tổng tiền đơn</th>
+            <th class="text-end">Giá trị hàng đã nhận</th>
+            <th class="text-end">Đã thanh toán</th>
+            <th class="text-end">Còn nợ</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>#@item.MaDonMua</td>
+                <td>@item.NgayLap.ToString("dd/MM/yyyy")</td>
+                <td>@item.TrangThai</td>
+                <td class="text-end">@item.TongTien.ToString("N0")</td>
+                <td class="text-end">@item.GiaTriDaNhan.ToString("N0")</td>
+                <td class="text-end">@item.DaTra.ToString("N0")</td>
+                <td class="text-end @(item.ConNo > 0 ? "text-danger fw-bold" : "")">@item.ConNo.ToString("N0")</td>
+                <td><a asp-controller="DonMuas" asp-action="Details" asp-route-id="@item.MaDonMua">Chi tiết đơn</a></td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="8" class="text-muted">Nhà cung cấp này chưa có đơn nào được duyệt.</td></tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr class="fw-bold">
+            <td colspan="4">Tổng cộng</td>
+            <td class="text-end">@Model.Sum(x => x.GiaTriDaNhan).ToString("N0")</td>
+            <td class="text-end">@Model.Sum(x => x.DaTra).ToString("N0")</td>
+            <td class="text-end">@Model.Sum(x => x.ConNo).ToString("N0")</td>
+            <td></td>
+        </tr>
+    </tfoot>
+</table>
+<a asp-action="Index" class="btn btn-secondary">Quay lại</a>

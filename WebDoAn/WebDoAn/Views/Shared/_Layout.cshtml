@@ -60,6 +60,20 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="ThanhToans" asp-action="Index">Thanh Toán</a>
                             </li>
+                            @if (User.IsInRole(VaiTro.QuanLyCuaHang) || User.IsInRole(VaiTro.NhanVienMuaHang))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="CongNo" asp-action="Index">Công Nợ</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="BaoCao" asp-action="LichSuMua">Lịch Sử Mua</a></li>
+                            }
+                            @if (User.IsInRole(VaiTro.QuanLyCuaHang))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="BaoCao" asp-action="Index">Báo Cáo</a></li>
+                            }
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="TonKho" asp-action="Index">Tồn Kho</a></li>
+                            }
+
 
                             @if (User.IsInRole("Quản trị viên"))
                             {

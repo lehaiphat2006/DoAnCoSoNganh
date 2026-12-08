@@ -1,0 +1,145 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model WebDoAn.Models.BaoCaoViewModel
+@{
+    ViewData["Title"] = "Báo cáo thống kê";
+    decimal max = Model.Thangs.Any() ? Model.Thangs.Max(t => t.GiaTriNhan) : 0;
+    if (max == 0) { max = 1; }
+}
+<h1>Báo cáo thống kê mua hàng</h1>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <input type="hidden" name="sapXep" value="@Model.SapXep" />
+    <div class="col-auto">
+        <label class="form-label" for="nam">Năm</label>
+        <select id="nam" name="nam" class="form-select" onchange="this.form.submit()">
+            @foreach (var n in Model.CacNam)
+            {
+                <option value="@n" selected="@(n == Model.Nam)">@n</option>
+            }
+        </select>
+    </div>
+</form>
+
+<h4>1. Mua hàng theo tháng năm @Model.Nam</h4>
+<p class="text-muted">Giá trị hàng nhận = số lượng nhận ở các phiếu đã xác nhận × đơn giá. Số đơn mới không tính đơn Nháp và đơn đã hủy.</p>
+<table class="table table-sm align-middle">
+    <thead><tr><th>Tháng</th><th class="text-end">Số đơn mới</th><th class="text-end">Giá trị hàng nhận</th><th style="width:40%"></th></tr></thead>
+    <tbody>
+        @foreach (var t in Model.Thangs)
+        {
+            <tr>
+                <td>@t.Thang</td>
+                <td class="text-end">@t.SoDonMoi</td>
+                <td class="text-end">@t.GiaTriNhan.ToString("N0")</td>
+                <td>
+                    <div class="progress" style="height:12px">
+                        <div class="progress-bar" style="width:@((int)(t.GiaTriNhan * 100 / max))%"></div>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+    <tfoot><tr class="fw-bold"><td>Cả năm</td><td class="text-end">@Model.TongSoDon</td><td class="text-end">@Model.TongGiaTriNhan.ToString("N0")</td><td></td></tr></tfoot>
+</table>
+
+<h4 class="mt-4">Tổng hợp theo năm</h4>
+<table class="table table-sm align-middle">
+    <thead><tr><th>Năm</th><th class="text-end">Số đơn mới</th><th class="text-end">Giá trị hàng nhận</th></tr></thead>
+    <tbody>
+        @foreach (var y in Model.TheoNam)
+        {
+            <tr class="@(y.Nam == Model.Nam ? "table-primary" : "")">
+                <td><a asp-action="Index" asp-route-nam="@y.Nam">@y.Nam</a></td>
+                <td class="text-end">@y.SoDonMoi</td>
+                <td class="text-end">@y.GiaTriNhan.ToString("N0")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4 class="mt-4">2. Theo nhà cung cấp (toàn bộ thời gian)</h4>
+<table class="table table-sm align-middle">
+    <thead><tr><th>Nhà cung cấp</th><th class="text-end">Số đơn</th><th class="text-end">Giá trị hàng đã nhận</th><th class="text-end">Đã trả</th><th class="text-end">Còn nợ</th></tr></thead>
+    <tbody>
+        @foreach (var n in Model.TheoNhaCungCap)
+        {
+            <tr>
+                <td><a asp-controller="CongNo" asp-action="ChiTiet" asp-route-id="@n.MaNhaCungCap">@n.TenNhaCungCap</a></td>
+                <td class="text-end">@n.SoDon</td>
+                <td class="text-end">@n.GiaTriDaNhan.ToString("N0")</td>
+                <td class="text-end">@n.DaTra.ToString("N0")</td>
+                <td class="text-end @(n.ConNo > 0 ? "text-danger fw-bold" : "")">@n.ConNo.ToString("N0")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4 class="mt-4">3. Sản phẩm nhập nhiều năm @Model.Nam (10 sản phẩm đầu)</h4>
+<p>
+    Sắp xếp theo:
+    <a asp-action="Index" asp-route-nam="@Model.Nam" asp-route-sapXep="soluong" class="@(Model.SapXep == "soluong" ? "fw-bold" : "")">số lượng</a> |
+    <a asp-action="Index" asp-route-nam="@Model.Nam" asp-route-sapXep="giatri" class="@(Model.SapXep == "giatri" ? "fw-bold" : "")">giá trị</a>
+</p>
+<table class="table table-sm align-middle">
+    <thead><tr><th>Sản phẩm</th><th class="text-end">Số lượng nhập</th><th class="text-end">Giá trị</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var s in Model.NhapNhieu)
+        {
+            <tr>
+                <td>@s.TenSanPham</td>
+                <td class="text-end">@s.SoLuong</td>
+                <td class="text-end">@s.GiaTri.ToString("N0")</td>
+                <td><a asp-action="LichSuMua" asp-route-maSanPham="@s.MaSanPham">Lịch sử mua</a></td>
+            </tr>
+        }
+        @if (!Model.NhapNhieu.Any())
+        {
+            <tr><td colspan="4" class="text-muted">Chưa có phiếu nhập nào được xác nhận trong năm này.</td></tr>
+        }
+    </tbody>
+</table>
+
+<h4 class="mt-4">4. Sản phẩm dưới mức tồn tối thiểu</h4>
+<table class="table table-sm align-middle">
+    <thead><tr><th>Sản phẩm</th><th class="text-end">Tồn hiện tại</th><th class="text-end">Mức tối thiểu</th><th class="text-end">Thiếu</th></tr></thead>
+    <tbody>
+        @foreach (var s in Model.DuoiTonToiThieu)
+        {
+            <tr class="table-warning">
+                <td>@s.TenSanPham</td>
+                <td class="text-end">@s.SoLuongTon</td>
+                <td class="text-end">@s.MucTonToiThieu</td>
+                <td class="text-end">@(s.MucTonToiThieu - s.SoLuongTon)</td>
+            </tr>
+        }
+        @if (!Model.DuoiTonToiThieu.Any())
+        {
+            <tr><td colspan="4" class="text-muted">Không có sản phẩm nào dưới mức tồn tối thiểu.</td></tr>
+        }
+    </tbody>
+</table>
+
+<h4 class="mt-4">5. Đơn quá hạn giao chưa nhận đủ</h4>
+<table class="table table-sm align-middle">
+    <thead><tr><th>Đơn</th><th>Nhà cung cấp</th><th>Dự kiến giao</th><th class="text-end">Trễ (ngày)</th><th class="text-end">Còn thiếu (SL)</th></tr></thead>
+    <tbody>
+        @foreach (var d in Model.QuaHan)
+        {
+            <tr class="table-danger">
+                <td><a asp-controller="DonMuas" asp-action="Details" asp-route-id="@d.MaDonMua">#@d.MaDonMua</a></td>
+                <td>@d.TenNhaCungCap</td>
+                <td>@d.NgayDuKienGiao.ToString("dd/MM/yyyy")</td>
+                <td class="text-end">@d.SoNgayTre</td>
+                <td class="text-end">@d.SoLuongConThieu</td>
+            </tr>
+        }
+        @if (!Model.QuaHan.Any())
+        {
+            <tr><td colspan="5" class="text-muted">Không có đơn nào quá hạn.</td></tr>
+        }
+    </tbody>
+</table>
