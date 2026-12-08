@@ -1,12 +1,12 @@
 @model WebDoAn.Models.LoaiHang
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Xóa Loại Hàng";
 }
 
-<h1>Delete</h1>
+<h1>Xóa</h1>
 
-<h3>Are you sure you want to delete this?</h3>
+<h3>Bạn có muốn xóa loại hàng này?</h3>
 <div>
     <h4>WebDoAn.Models.LoaiHang</h4>
     <hr />
@@ -26,7 +26,7 @@
     </dl>
     <form asp-action="Delete">
         <input type="hidden" asp-for="MaLoaiHang" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
+        <input type="submit" value="Xóa" class="btn btn-danger" /> |
+        <a asp-action="Index">Trở về</a>
     </form>
 </div>

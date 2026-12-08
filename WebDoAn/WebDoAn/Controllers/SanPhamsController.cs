@@ -11,7 +11,8 @@ namespace WebDoAn.Controllers
     [Authorize]
     public class SanPhamsController : Controller
     {
-        private const string QuyenSua = VaiTro.QuanTriVien + "," + VaiTro.NhanVienMuaHang;
+        //private const string QuyenSua = VaiTro.QuanTriVien + "," + VaiTro.NhanVienMuaHang;
+        private const string QuyenSua = VaiTro.NhanVienMuaHang;
 
         private readonly AppDbContext _context;
 

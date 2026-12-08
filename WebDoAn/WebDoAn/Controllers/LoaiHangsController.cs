@@ -1,151 +1,123 @@
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using WebDoAn.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using WebDoAn.Data;
+using WebDoAn.Models;
+using WebDoAn.Services;
 
-public class LoaiHangsController : Controller
+namespace WebDoAn.Controllers
 {
-    private readonly AppDbContext _context;
-
-    public LoaiHangsController(AppDbContext context)
+    // Moi tai khoan da dang nhap duoc XEM; them/sua/xoa: Quan tri vien + Nhan vien mua hang
+    [Authorize]
+    public class LoaiHangsController : Controller
     {
-        _context = context;
-    }
+        //private const string QuyenSua = VaiTro.QuanTriVien + "," + VaiTro.NhanVienMuaHang;
+        private const string QuyenSua = VaiTro.NhanVienMuaHang;
 
-    // GET: LOAIHANGS
-    public async Task<IActionResult> Index()    
-    {
-        return View(_context.LoaiHang_DS());
-    }
+        private readonly AppDbContext _context;
+        public LoaiHangsController(AppDbContext context) { _context = context; }
 
-    // GET: LOAIHANGS/Details/5
-    public async Task<IActionResult> Details(byte? id)
-    {
-        if (id == null)
+        // GET: LoaiHangs
+        public IActionResult Index()
         {
-            return NotFound();
+            return View(_context.LoaiHang_DS());
         }
 
-        var loaihang = await _context.LoaiHangs
-            .FirstOrDefaultAsync(m => m.MaLoaiHang == id);
-        if (loaihang == null)
+        // GET: LoaiHangs/Details/5
+        public IActionResult Details(byte? id)
         {
-            return NotFound();
+            if (id == null) return NotFound();
+            var item = _context.LoaiHang_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
         }
 
-        return View(loaihang);
-    }
-
-    // GET: LOAIHANGS/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: LOAIHANGS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("MaLoaiHang,TenLoaiHang")] LoaiHang loaihang)
-    {
-        if (ModelState.IsValid)
+        // GET: LoaiHangs/Create
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Create()
         {
-            //_context.Add(loaihang);
-            //await _context.SaveChangesAsync();
-            _context.LoaiHang_Them(loaihang);
-            return RedirectToAction(nameof(Index));
-        }
-        return View(loaihang);
-    }
-
-    // GET: LOAIHANGS/Edit/5
-    public async Task<IActionResult> Edit(byte? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
+            return View();
         }
 
-        var loaihang = await _context.LoaiHangs.FindAsync(id);
-        if (loaihang == null)
+        // POST: LoaiHangs/Create
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Create([Bind("TenLoaiHang")] LoaiHang item)
         {
-            return NotFound();
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.LoaiHang_Them(item);
+                    TempData["ThanhCong"] = "Đã thêm loại hàng.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Microsoft.Data.SqlClient.SqlException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
+            }
+            return View(item);
         }
-        return View(loaihang);
-    }
 
-    // POST: LOAIHANGS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(byte? id, [Bind("MaLoaiHang,TenLoaiHang")] LoaiHang loaihang)
-    {
-        if (id != loaihang.MaLoaiHang)
+        // GET: LoaiHangs/Edit/5
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Edit(byte? id)
         {
-            return NotFound();
+            if (id == null) return NotFound();
+            var item = _context.LoaiHang_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
         }
 
-        if (ModelState.IsValid)
+        // POST: LoaiHangs/Edit/5
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Edit(byte id, [Bind("MaLoaiHang,TenLoaiHang")] LoaiHang item)
+        {
+            if (id != item.MaLoaiHang) return NotFound();
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.LoaiHang_Sua(item);
+                    TempData["ThanhCong"] = "Đã cập nhật loại hàng.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Microsoft.Data.SqlClient.SqlException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
+            }
+            return View(item);
+        }
+
+        // GET: LoaiHangs/Delete/5
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Delete(byte? id)
+        {
+            if (id == null) return NotFound();
+            var item = _context.LoaiHang_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
+        }
+
+        // POST: LoaiHangs/Delete/5
+        [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult DeleteConfirmed(byte id)
         {
             try
             {
-                _context.LoaiHang_Sua(loaihang);
-                await _context.SaveChangesAsync();
+                _context.LoaiHang_Xoa(new LoaiHang { MaLoaiHang = id });
+                TempData["ThanhCong"] = "Đã xóa loại hàng.";
             }
-            catch (DbUpdateConcurrencyException)
+            catch (Microsoft.Data.SqlClient.SqlException ex)
             {
-                if (!LoaiHangExists(loaihang.MaLoaiHang))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                // procedure bao loi tieng Viet neu du lieu dang duoc su dung
+                TempData["Loi"] = ex.Message;
             }
             return RedirectToAction(nameof(Index));
         }
-        return View(loaihang);
-    }
-
-    // GET: LOAIHANGS/Delete/5
-    public async Task<IActionResult> Delete(byte? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
-        }
-
-        var loaihang = await _context.LoaiHangs
-            .FirstOrDefaultAsync(m => m.MaLoaiHang == id);
-        if (loaihang == null)
-        {
-            return NotFound();
-        }
-
-        return View(loaihang);
-    }
-
-    // POST: LOAIHANGS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(byte? id)
-    {
-        var loaihang = await _context.LoaiHangs.FindAsync(id);
-        if (loaihang != null)
-        {
-            _context.LoaiHang_Xoa(loaihang);
-        }
-
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    private bool LoaiHangExists(byte? id)
-    {
-        return _context.LoaiHangs.Any(e => e.MaLoaiHang == id);
     }
 }

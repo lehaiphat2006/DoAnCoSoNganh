@@ -111,6 +111,48 @@ namespace WebDoAn.Controllers
             return View(goc);
         }
 
+        // Xac nhan phieu nhap: cong ton kho, cap nhat so luong da nhan va trang thai don (trong 1 giao dich)
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult XacNhan(int id)
+        {
+            var pn = _context.PhieuNhap_CT(id);
+            if (pn == null) return NotFound();
+            if (pn.TrangThai != "Nháp")
+            {
+                TempData["Loi"] = "Chỉ xác nhận được phiếu nhập ở trạng thái Nháp.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            try
+            {
+                _context.PhieuNhap_XacNhan(id);
+                TempData["ThanhCong"] = "Đã xác nhận phiếu nhập, tồn kho và đơn mua đã được cập nhật.";
+            }
+            catch (Microsoft.Data.SqlClient.SqlException ex)
+            {
+                TempData["Loi"] = ex.Message;   // thu tuc bao loi tieng Viet
+            }
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        // Huy phieu nhap (chi khi con Nhap)
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Huy(int id)
+        {
+            var pn = _context.PhieuNhap_CT(id);
+            if (pn == null) return NotFound();
+            if (pn.TrangThai != "Nháp")
+            {
+                TempData["Loi"] = "Chỉ hủy được phiếu nhập ở trạng thái Nháp. Phiếu đã xác nhận không được hủy.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            pn.TrangThai = "Đã hủy";
+            _context.PhieuNhap_Sua(pn);
+            TempData["ThanhCong"] = "Đã hủy phiếu nhập.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         [Authorize(Roles = QuyenSua)]
         public IActionResult Delete(int? id)
         {

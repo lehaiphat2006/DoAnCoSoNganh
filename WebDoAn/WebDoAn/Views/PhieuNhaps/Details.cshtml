@@ -25,7 +25,7 @@
             @* @Html.DisplayFor(model => model.NgayNhan) *@
             @Model.NgayNhan.ToString("dd/MM/yyyy")
         </dd>
-    </dl>
+    
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.TrangThai)
         </dt>
@@ -33,7 +33,7 @@
         @* @Html.DisplayFor(model => model.TrangThai) *@
         <span class="badge bg-info text-dark">@Model.TrangThai</span>
         </dd>
-    </dl>
+    
     @*     <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.MaDonMua)
         </dt>
@@ -62,14 +62,14 @@
             @* @Html.DisplayFor(model => model.NguoiNhan) *@
     @Model.NguoiNhan?.HoTen
         </dd>
-    </dl>
-<dt class="col-sm-2">
+    
+        <dt class="col-sm-2">
     @Html.DisplayNameFor(model => model.TrangThai)
-</dt>
-<dd class="col-sm-10">
+    </dt>
+    <dd class="col-sm-10">
     @* @Html.DisplayFor(model => model.TrangThai) *@
     <span class="badge bg-info text-dark">@Model.TrangThai</span>
-</dd>
+    </dd>
 </dl>
 
 </div>
@@ -82,6 +82,15 @@
     {
         <a asp-action="Edit" asp-route-id="@Model.MaPhieuNhap" class="btn btn-warning">Sửa</a>
         <a asp-action="Delete" asp-route-id="@Model.MaPhieuNhap" class="btn btn-outline-danger">Xóa</a>
+        @if (dong.Any())
+        {
+            <form asp-action="XacNhan" asp-route-id="@Model.MaPhieuNhap" method="post" onsubmit="return confirm('Xác nhận phiếu nhập? Sau khi xác nhận sẽ cộng tồn kho và không sửa được nữa.');">
+                <button class="btn btn-success" type="submit">Xác nhận nhập kho</button>
+            </form>
+        }
+        <form asp-action="Huy" asp-route-id="@Model.MaPhieuNhap" method="post" onsubmit="return confirm('Hủy phiếu nhập này?');">
+            <button class="btn btn-outline-secondary" type="submit">Hủy phiếu</button>
+        </form>
     }
     <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
 </div>

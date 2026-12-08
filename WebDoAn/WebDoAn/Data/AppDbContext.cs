@@ -699,6 +699,18 @@ namespace WebDoAn.Data
             try { return cmd.ExecuteNonQuery(); }
             finally { Database.CloseConnection(); }
         }
+        // Xac nhan phieu nhap (thu tuc PhieuNhap_XacNhan chay trong 1 giao dich)
+        public int PhieuNhap_XacNhan(int maPhieuNhap)
+        {
+            var cmd = Database.GetDbConnection().CreateCommand();
+            cmd.CommandText = "PhieuNhap_XacNhan";
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add(new SqlParameter("@MaPhieuNhap", maPhieuNhap));
+            Database.OpenConnection();
+            try { return cmd.ExecuteNonQuery(); }
+            finally { Database.CloseConnection(); }
+        }
+
 
         // =================== ChiTietPhieuNhap ===================
         // 1. Danh sach (kem thong tin bang cha de hien thi ten thay cho ma)

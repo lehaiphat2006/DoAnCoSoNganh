@@ -9,7 +9,7 @@
 @* <p>
     <a asp-action="Create">Create New</a>
 </p> *@
-@if (User.IsInRole(VaiTro.QuanTriVien) || User.IsInRole(VaiTro.NhanVienMuaHang))
+@if (User.IsInRole(VaiTro.NhanVienMuaHang))
 {
     <p><a asp-action="Create" class="btn btn-primary">Tạo đơn mua</a></p>
 }
@@ -36,7 +36,7 @@
             </th> *@
             <th>
                 @Html.DisplayNameFor(model => model.NguoiLap.HoTen)
-			</th>
+            </th>
             <th>
                 @Html.DisplayNameFor(model => model.TongTien)
             </th>
@@ -47,7 +47,7 @@
         </tr>
     </thead>
     <tbody>
-@* @foreach (var item in Model) {
+        @* @foreach (var item in Model) {
         <tr>
                 <td>
                     @Html.DisplayFor(model => item.MaDonMua)

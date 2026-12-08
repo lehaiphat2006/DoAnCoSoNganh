@@ -80,7 +80,7 @@
 ViewData["Title"] = "Thanh toán";
 }
 <h1>Thanh toán nhà cung cấp</h1>
-@if (User.IsInRole(VaiTro.QuanTriVien) || User.IsInRole(VaiTro.NhanVienMuaHang))
+@if (User.IsInRole(VaiTro.NhanVienMuaHang) || User.IsInRole(VaiTro.QuanLyCuaHang))
 {
     <p><a asp-action="Create" class="btn btn-primary">Ghi nhận thanh toán</a></p>
 }

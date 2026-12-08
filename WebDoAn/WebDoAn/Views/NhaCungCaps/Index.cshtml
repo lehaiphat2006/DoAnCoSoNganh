@@ -1,13 +1,13 @@
 @model IEnumerable<WebDoAn.Models.NhaCungCap>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Nhà Cung Cấp";
 }
 
-<h1>Index</h1>
+<h1>Nhà Cung Cấp</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create">Tạo mới</a>
 </p>
 <table class="table">
     <thead>
@@ -73,9 +73,9 @@
                 @Html.DisplayFor(model => item.TrangThai)
             </td>
             <td>
-                <a asp-action="Edit" asp-route-id="@item.MaNhaCungCap">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.MaNhaCungCap">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.MaNhaCungCap">Delete</a>
+                <a asp-action="Edit" asp-route-id="@item.MaNhaCungCap">Sửa</a> |
+                <a asp-action="Details" asp-route-id="@item.MaNhaCungCap">Chi tiết</a> |
+                <a asp-action="Delete" asp-route-id="@item.MaNhaCungCap">Xóa</a>
             </td>
         </tr>
 }

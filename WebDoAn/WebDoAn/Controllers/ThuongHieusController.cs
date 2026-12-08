@@ -1,153 +1,123 @@
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using WebDoAn.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using WebDoAn.Data;
+using WebDoAn.Models;
+using WebDoAn.Services;
 
-public class ThuongHieusController : Controller
+namespace WebDoAn.Controllers
 {
-    private readonly AppDbContext _context;
-
-    public ThuongHieusController(AppDbContext context)
+    // Moi tai khoan da dang nhap duoc XEM; them/sua/xoa: Quan tri vien + Nhan vien mua hang
+    [Authorize]
+    public class ThuongHieusController : Controller
     {
-        _context = context;
-    }
+        //private const string QuyenSua = VaiTro.QuanTriVien + "," + VaiTro.NhanVienMuaHang;
+        private const string QuyenSua = VaiTro.NhanVienMuaHang;
 
-    // GET: THUONGHIEUS
-    public async Task<IActionResult> Index()    
-    {
-        return View(_context.ThuongHieu_DS());
-    }
+        private readonly AppDbContext _context;
+        public ThuongHieusController(AppDbContext context) { _context = context; }
 
-    // GET: THUONGHIEUS/Details/5
-    public async Task<IActionResult> Details(byte? id)
-    {
-        if (id == null)
+        // GET: ThuongHieus
+        public IActionResult Index()
         {
-            return NotFound();
+            return View(_context.ThuongHieu_DS());
         }
 
-        var thuonghieu = await _context.ThuongHieus
-            .FirstOrDefaultAsync(m => m.MaThuongHieu == id);
-        if (thuonghieu == null)
+        // GET: ThuongHieus/Details/5
+        public IActionResult Details(byte? id)
         {
-            return NotFound();
+            if (id == null) return NotFound();
+            var item = _context.ThuongHieu_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
         }
 
-        return View(thuonghieu);
-    }
-
-    // GET: THUONGHIEUS/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: THUONGHIEUS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("MaThuongHieu,TenThuongHieu")] ThuongHieu thuonghieu)
-    {
-        if (ModelState.IsValid)
+        // GET: ThuongHieus/Create
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Create()
         {
-            //_context.Add(thuonghieu);
-            //await _context.SaveChangesAsync();
-            _context.ThuongHieu_Them(thuonghieu);
-            return RedirectToAction(nameof(Index));
-        }
-        return View(thuonghieu);
-    }
-
-    // GET: THUONGHIEUS/Edit/5
-    public async Task<IActionResult> Edit(byte? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
+            return View();
         }
 
-        var thuonghieu = await _context.ThuongHieus.FindAsync(id);
-        if (thuonghieu == null)
+        // POST: ThuongHieus/Create
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Create([Bind("TenThuongHieu")] ThuongHieu item)
         {
-            return NotFound();
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.ThuongHieu_Them(item);
+                    TempData["ThanhCong"] = "Đã thêm thương hiệu.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Microsoft.Data.SqlClient.SqlException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
+            }
+            return View(item);
         }
-        return View(thuonghieu);
-    }
 
-    // POST: THUONGHIEUS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(byte? mathuonghieu, [Bind("MaThuongHieu,TenThuongHieu")] ThuongHieu thuonghieu)
-    {
-        if (mathuonghieu != thuonghieu.MaThuongHieu)
+        // GET: ThuongHieus/Edit/5
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Edit(byte? id)
         {
-            return NotFound();
+            if (id == null) return NotFound();
+            var item = _context.ThuongHieu_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
         }
 
-        if (ModelState.IsValid)
+        // POST: ThuongHieus/Edit/5
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Edit(byte id, [Bind("MaThuongHieu,TenThuongHieu")] ThuongHieu item)
+        {
+            if (id != item.MaThuongHieu) return NotFound();
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.ThuongHieu_Sua(item);
+                    TempData["ThanhCong"] = "Đã cập nhật thương hiệu.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Microsoft.Data.SqlClient.SqlException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
+            }
+            return View(item);
+        }
+
+        // GET: ThuongHieus/Delete/5
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Delete(byte? id)
+        {
+            if (id == null) return NotFound();
+            var item = _context.ThuongHieu_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
+        }
+
+        // POST: ThuongHieus/Delete/5
+        [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult DeleteConfirmed(byte id)
         {
             try
             {
-                //_context.Update(thuonghieu);
-                _context.ThuongHieu_Sua(thuonghieu);
-                await _context.SaveChangesAsync();
+                _context.ThuongHieu_Xoa(new ThuongHieu { MaThuongHieu = id });
+                TempData["ThanhCong"] = "Đã xóa thương hiệu.";
             }
-            catch (DbUpdateConcurrencyException)
+            catch (Microsoft.Data.SqlClient.SqlException ex)
             {
-                if (!ThuongHieuExists(thuonghieu.MaThuongHieu))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                // procedure bao loi tieng Viet neu du lieu dang duoc su dung
+                TempData["Loi"] = ex.Message;
             }
             return RedirectToAction(nameof(Index));
         }
-        return View(thuonghieu);
-    }
-
-    // GET: THUONGHIEUS/Delete/5
-    public async Task<IActionResult> Delete(byte? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
-        }
-
-        var thuonghieu = await _context.ThuongHieus
-            .FirstOrDefaultAsync(m => m.MaThuongHieu == id);
-        if (thuonghieu == null)
-        {
-            return NotFound();
-        }
-
-        return View(thuonghieu);
-    }
-
-    // POST: THUONGHIEUS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(byte? id)
-    {
-        var thuonghieu = await _context.ThuongHieus.FindAsync(id);
-        if (thuonghieu != null)
-        {
-            //_context.ThuongHieus.Remove(thuonghieu);
-            _context.ThuongHieu_Xoa(thuonghieu);
-        }
-
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    private bool ThuongHieuExists(byte? id)
-    {
-        return _context.ThuongHieus.Any(e => e.MaThuongHieu == id);
     }
 }

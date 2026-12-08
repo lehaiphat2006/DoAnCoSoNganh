@@ -1,154 +1,123 @@
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using WebDoAn.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using WebDoAn.Data;
+using WebDoAn.Models;
+using WebDoAn.Services;
 
-public class NhaCungCapsController : Controller
+namespace WebDoAn.Controllers
 {
-    private readonly AppDbContext _context;
-
-    public NhaCungCapsController(AppDbContext context)
+    // Moi tai khoan da dang nhap duoc XEM; them/sua/xoa: Quan tri vien + Nhan vien mua hang
+    [Authorize]
+    public class NhaCungCapsController : Controller
     {
-        _context = context;
-    }
+        //private const string QuyenSua = VaiTro.QuanTriVien + "," + VaiTro.NhanVienMuaHang;
+        private const string QuyenSua = VaiTro.NhanVienMuaHang;
 
-    // GET: NHACUNGCAPS
-    public async Task<IActionResult> Index()    
-    {
-        //return View(await _context.NhaCungCaps.ToListAsync());
-        return View(_context.NhaCungCap_DS());
-    }
+        private readonly AppDbContext _context;
+        public NhaCungCapsController(AppDbContext context) { _context = context; }
 
-    // GET: NHACUNGCAPS/Details/5
-    public async Task<IActionResult> Details(int? id)
-    {
-        if (id == null)
+        // GET: NhaCungCaps
+        public IActionResult Index()
         {
-            return NotFound();
+            return View(_context.NhaCungCap_DS());
         }
 
-        var nhacungcap = await _context.NhaCungCaps
-            .FirstOrDefaultAsync(m => m.MaNhaCungCap == id);
-        if (nhacungcap == null)
+        // GET: NhaCungCaps/Details/5
+        public IActionResult Details(int? id)
         {
-            return NotFound();
+            if (id == null) return NotFound();
+            var item = _context.NhaCungCap_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
         }
 
-        return View(nhacungcap);
-    }
-
-    // GET: NHACUNGCAPS/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: NHACUNGCAPS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("MaNhaCungCap,TenNhaCungCap,DiaChi,SoDienThoai,Email,NguoiLienHe,MaSoThue,DieuKhoanThanhToan,TrangThai")] NhaCungCap nhacungcap)
-    {
-        if (ModelState.IsValid)
+        // GET: NhaCungCaps/Create
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Create()
         {
-            //_context.Add(nhacungcap);
-            //await _context.SaveChangesAsync();
-            _context.NhaCungCap_Them(nhacungcap);
-            return RedirectToAction(nameof(Index));
-        }
-        return View(nhacungcap);
-    }
-
-    // GET: NHACUNGCAPS/Edit/5
-    public async Task<IActionResult> Edit(int? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
+            return View(new NhaCungCap { TrangThai = "Đang hợp tác" });
         }
 
-        var nhacungcap = await _context.NhaCungCaps.FindAsync(id);
-        if (nhacungcap == null)
+        // POST: NhaCungCaps/Create
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Create([Bind("TenNhaCungCap,DiaChi,SoDienThoai,Email,NguoiLienHe,MaSoThue,DieuKhoanThanhToan,TrangThai")] NhaCungCap item)
         {
-            return NotFound();
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.NhaCungCap_Them(item);
+                    TempData["ThanhCong"] = "Đã thêm nhà cung cấp.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Microsoft.Data.SqlClient.SqlException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
+            }
+            return View(item);
         }
-        return View(nhacungcap);
-    }
 
-    // POST: NHACUNGCAPS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("MaNhaCungCap,TenNhaCungCap,DiaChi,SoDienThoai,Email,NguoiLienHe,MaSoThue,DieuKhoanThanhToan,TrangThai")] NhaCungCap nhacungcap)
-    {
-        if (id != nhacungcap.MaNhaCungCap)
+        // GET: NhaCungCaps/Edit/5
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Edit(int? id)
         {
-            return NotFound();
+            if (id == null) return NotFound();
+            var item = _context.NhaCungCap_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
         }
 
-        if (ModelState.IsValid)
+        // POST: NhaCungCaps/Edit/5
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Edit(int id, [Bind("MaNhaCungCap,TenNhaCungCap,DiaChi,SoDienThoai,Email,NguoiLienHe,MaSoThue,DieuKhoanThanhToan,TrangThai")] NhaCungCap item)
+        {
+            if (id != item.MaNhaCungCap) return NotFound();
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.NhaCungCap_Sua(item);
+                    TempData["ThanhCong"] = "Đã cập nhật nhà cung cấp.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Microsoft.Data.SqlClient.SqlException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
+            }
+            return View(item);
+        }
+
+        // GET: NhaCungCaps/Delete/5
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Delete(int? id)
+        {
+            if (id == null) return NotFound();
+            var item = _context.NhaCungCap_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
+        }
+
+        // POST: NhaCungCaps/Delete/5
+        [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult DeleteConfirmed(int id)
         {
             try
             {
-                //_context.Update(nhacungcap);
-                _context.NhaCungCap_Sua(nhacungcap);
-                await _context.SaveChangesAsync();
+                _context.NhaCungCap_Xoa(new NhaCungCap { MaNhaCungCap = id });
+                TempData["ThanhCong"] = "Đã xóa nhà cung cấp.";
             }
-            catch (DbUpdateConcurrencyException)
+            catch (Microsoft.Data.SqlClient.SqlException ex)
             {
-                if (!NhaCungCapExists(nhacungcap.MaNhaCungCap))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                // procedure bao loi tieng Viet neu du lieu dang duoc su dung
+                TempData["Loi"] = ex.Message;
             }
             return RedirectToAction(nameof(Index));
         }
-        return View(nhacungcap);
-    }
-
-    // GET: NHACUNGCAPS/Delete/5
-    public async Task<IActionResult> Delete(int? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
-        }
-
-        var nhacungcap = await _context.NhaCungCaps
-            .FirstOrDefaultAsync(m => m.MaNhaCungCap == id);
-        if (nhacungcap == null)
-        {
-            return NotFound();
-        }
-
-        return View(nhacungcap);
-    }
-
-    // POST: NHACUNGCAPS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? id)
-    {
-        var nhacungcap = await _context.NhaCungCaps.FindAsync(id);
-        if (nhacungcap != null)
-        {
-            //_context.NhaCungCaps.Remove(nhacungcap);
-            _context.NhaCungCap_Xoa(nhacungcap);
-        }
-
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    private bool NhaCungCapExists(int? id)
-    {
-        return _context.NhaCungCaps.Any(e => e.MaNhaCungCap == id);
     }
 }

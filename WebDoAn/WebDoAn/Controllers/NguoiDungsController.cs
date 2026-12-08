@@ -91,6 +91,36 @@ public class NguoiDungsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    //public async Task<IActionResult> Edit(byte? id, [Bind("MaNguoiDung,TenDangNhap,HoTen,SoDienThoai,Email,VaiTro,KichHoat")] NguoiDung nguoidung)
+    //{
+    //    if (id != nguoidung.MaNguoiDung)
+    //    {
+    //        return NotFound();
+    //    }
+    //    ModelState.Remove("MatKhauMaHoa");
+    //    if (ModelState.IsValid)
+    //    {
+    //        try
+    //        {
+    //            //_context.Update(nguoidung);
+    //            _context.NguoiDung_Sua(nguoidung);
+    //            await _context.SaveChangesAsync();
+    //        }
+    //        catch (DbUpdateConcurrencyException)
+    //        {
+    //            if (!NguoiDungExists(nguoidung.MaNguoiDung))
+    //            {
+    //                return NotFound();
+    //            }
+    //            else
+    //            {
+    //                throw;
+    //            }
+    //        }
+    //        return RedirectToAction(nameof(Index));
+    //    }
+    //    return View(nguoidung);
+    //}
     public async Task<IActionResult> Edit(byte? id, [Bind("MaNguoiDung,TenDangNhap,HoTen,SoDienThoai,Email,VaiTro,KichHoat")] NguoiDung nguoidung)
     {
         if (id != nguoidung.MaNguoiDung)
@@ -98,24 +128,46 @@ public class NguoiDungsController : Controller
             return NotFound();
         }
         ModelState.Remove("MatKhauMaHoa");
+
+        // Lấy bản ghi hiện tại trong cơ sở dữ liệu để so sánh
+        var hienTai = _context.NguoiDung_CT(nguoidung.MaNguoiDung);
+        if (hienTai == null)
+        {
+            return NotFound();
+        }
+
+        // Quản trị viên không được tự khóa mình hoặc tự hạ quyền
+        var maDangNhap = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        bool laChinhMinh = maDangNhap == nguoidung.MaNguoiDung.ToString();
+        if (laChinhMinh && !nguoidung.KichHoat)
+        {
+            ModelState.AddModelError("KichHoat", "Bạn không thể tự khóa tài khoản đang đăng nhập.");
+        }
+        if (laChinhMinh && nguoidung.VaiTro != VaiTro.QuanTriVien)
+        {
+            ModelState.AddModelError("VaiTro", "Bạn không thể tự đổi vai trò của chính mình.");
+        }
+
+        // Không được làm mất Quản trị viên cuối cùng còn hoạt động (khóa hoặc đổi vai trò người khác)
+        bool conLaQuanTriHoatDong = hienTai.VaiTro == VaiTro.QuanTriVien && hienTai.KichHoat;
+        bool seConLaQuanTriHoatDong = nguoidung.VaiTro == VaiTro.QuanTriVien && nguoidung.KichHoat;
+        if (conLaQuanTriHoatDong && !seConLaQuanTriHoatDong &&
+            _context.NguoiDungs.Count(n => n.VaiTro == VaiTro.QuanTriVien && n.KichHoat) <= 1)
+        {
+            ModelState.AddModelError("", "Hệ thống phải còn ít nhất một Quản trị viên đang hoạt động.");
+        }
+
         if (ModelState.IsValid)
         {
             try
             {
-                //_context.Update(nguoidung);
                 _context.NguoiDung_Sua(nguoidung);
-                await _context.SaveChangesAsync();
+                TempData["ThanhCong"] = "Đã cập nhật tài khoản.";
             }
-            catch (DbUpdateConcurrencyException)
+            catch (Microsoft.Data.SqlClient.SqlException ex)
             {
-                if (!NguoiDungExists(nguoidung.MaNguoiDung))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                ModelState.AddModelError("", ex.Message);
+                return View(nguoidung);
             }
             return RedirectToAction(nameof(Index));
         }
@@ -143,19 +195,52 @@ public class NguoiDungsController : Controller
     // POST: NGUOIDUNGS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    //public async Task<IActionResult> DeleteConfirmed(byte? id)
+    //{
+    //    var nguoidung = await _context.NguoiDungs.FindAsync(id);
+    //    if (nguoidung != null)
+    //    {
+    //        //_context.NguoiDungs.Remove(nguoidung);
+    //        _context.NguoiDung_Xoa(nguoidung);
+    //    }
+
+    //    await _context.SaveChangesAsync();
+    //    return RedirectToAction(nameof(Index));
+    //}
     public async Task<IActionResult> DeleteConfirmed(byte? id)
     {
         var nguoidung = await _context.NguoiDungs.FindAsync(id);
-        if (nguoidung != null)
+        if (nguoidung == null)
+            return RedirectToAction(nameof(Index));
+
+        // 1. Không cho tự xóa chính mình
+        var maDangNhap = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (maDangNhap == nguoidung.MaNguoiDung.ToString())
         {
-            //_context.NguoiDungs.Remove(nguoidung);
-            _context.NguoiDung_Xoa(nguoidung);
+            TempData["Loi"] = "Bạn không thể xóa chính tài khoản đang đăng nhập.";
+            return RedirectToAction(nameof(Index));
         }
 
-        await _context.SaveChangesAsync();
+        // 2. Không cho xóa Quản trị viên cuối cùng
+        if (nguoidung.VaiTro == VaiTro.QuanTriVien &&
+            _context.NguoiDungs.Count(n => n.VaiTro == VaiTro.QuanTriVien) <= 1)
+        {
+            TempData["Loi"] = "Không thể xóa Quản trị viên cuối cùng của hệ thống.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // 3. Procedure tự chặn nếu tài khoản đã có đơn mua, phiếu nhập hoặc thanh toán
+        try
+        {
+            _context.NguoiDung_Xoa(nguoidung);
+            TempData["ThanhCong"] = "Đã xóa tài khoản.";
+        }
+        catch (Microsoft.Data.SqlClient.SqlException ex)
+        {
+            TempData["Loi"] = ex.Message + " Hãy khóa tài khoản (bỏ tích Kích hoạt) thay vì xóa.";
+        }
         return RedirectToAction(nameof(Index));
     }
-
     private bool NguoiDungExists(byte? id)
     {
         return _context.NguoiDungs.Any(e => e.MaNguoiDung == id);

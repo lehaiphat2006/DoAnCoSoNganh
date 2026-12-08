@@ -12,7 +12,8 @@ namespace WebDoAn.Controllers
     [Authorize]
     public class ThanhToansController : Controller
     {
-        private const string QuyenSua = VaiTro.QuanTriVien + "," + VaiTro.NhanVienMuaHang;
+        //private const string QuyenSua = VaiTro.QuanTriVien + "," + VaiTro.NhanVienMuaHang;
+        private const string QuyenSua = VaiTro.NhanVienMuaHang + "," + VaiTro.QuanLyCuaHang;
 
         private readonly AppDbContext _context;
         public ThanhToansController(AppDbContext context) { _context = context; }
@@ -29,9 +30,19 @@ namespace WebDoAn.Controllers
             ViewBag.DonMuas = new SelectList(ds, "MaDonMua", "Ten");
         }
 
-        private void KiemTra(ThanhToan tt)
+        private void KiemTra(ThanhToan tt, int? boQuaMaThanhToan = null)
         {
             if (tt.SoTien <= 0) ModelState.AddModelError("SoTien", "Số tiền phải lớn hơn 0.");
+            else if (tt.MaDonMua > 0)
+            {
+                decimal giaTriDaNhan = _context.ChiTietDonMua_DS()
+                    .Where(c => c.MaDonMua == tt.MaDonMua).Sum(c => c.SoLuongDaNhan * c.DonGia);
+                decimal daTra = _context.ThanhToan_DS()
+                    .Where(p => p.MaDonMua == tt.MaDonMua && p.MaThanhToan != boQuaMaThanhToan).Sum(p => p.SoTien);
+                if (daTra + tt.SoTien > giaTriDaNhan)
+                    ModelState.AddModelError("SoTien",
+                        $"Vượt giá trị hàng đã nhận. Hàng đã nhận: {giaTriDaNhan:N0}, đã trả: {daTra:N0}, còn được trả tối đa: {Math.Max(0, giaTriDaNhan - daTra):N0}.");
+            }
             if (!LuaChon.HinhThucThanhToan.Contains(tt.HinhThuc ?? ""))
                 ModelState.AddModelError("HinhThuc", "Hình thức thanh toán không hợp lệ.");
         }
@@ -89,7 +100,8 @@ namespace WebDoAn.Controllers
             var goc = _context.ThanhToan_CT(id);
             if (goc == null) return NotFound();
 
-            KiemTra(tt);
+            //KiemTra(tt);
+            KiemTra(tt, tt.MaThanhToan);
             if (ModelState.IsValid)
             {
                 goc.NgayTra = tt.NgayTra;               // nguoi ghi giu nguyen

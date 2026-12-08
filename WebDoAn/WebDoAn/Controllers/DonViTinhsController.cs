@@ -1,153 +1,123 @@
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using WebDoAn.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using WebDoAn.Data;
+using WebDoAn.Models;
+using WebDoAn.Services;
 
-public class DonViTinhsController : Controller
+namespace WebDoAn.Controllers
 {
-    private readonly AppDbContext _context;
-
-    public DonViTinhsController(AppDbContext context)
+    // Moi tai khoan da dang nhap duoc XEM; them/sua/xoa: Quan tri vien + Nhan vien mua hang
+    [Authorize]
+    public class DonViTinhsController : Controller
     {
-        _context = context;
-    }
+        //private const string QuyenSua = VaiTro.QuanTriVien + "," + VaiTro.NhanVienMuaHang;
+        private const string QuyenSua = VaiTro.NhanVienMuaHang;
 
-    // GET: DONVITINHS
-    public async Task<IActionResult> Index()    
-    {
-        return View(_context.DonViTinh_DS());
-    }
+        private readonly AppDbContext _context;
+        public DonViTinhsController(AppDbContext context) { _context = context; }
 
-    // GET: DONVITINHS/Details/5
-    public async Task<IActionResult> Details(byte? id)
-    {
-        if (id == null)
+        // GET: DonViTinhs
+        public IActionResult Index()
         {
-            return NotFound();
+            return View(_context.DonViTinh_DS());
         }
 
-        var donvitinh = await _context.DonViTinhs
-            .FirstOrDefaultAsync(m => m.MaDonViTinh == id);
-        if (donvitinh == null)
+        // GET: DonViTinhs/Details/5
+        public IActionResult Details(byte? id)
         {
-            return NotFound();
+            if (id == null) return NotFound();
+            var item = _context.DonViTinh_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
         }
 
-        return View(donvitinh);
-    }
-
-    // GET: DONVITINHS/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: DONVITINHS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("MaDonViTinh,TenDonViTinh")] DonViTinh donvitinh)
-    {
-        if (ModelState.IsValid)
+        // GET: DonViTinhs/Create
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Create()
         {
-            //_context.Add(donvitinh);
-            //await _context.SaveChangesAsync();
-            _context.DonViTinh_Them(donvitinh);
-            return RedirectToAction(nameof(Index));
-        }
-        return View(donvitinh);
-    }
-
-    // GET: DONVITINHS/Edit/5
-    public async Task<IActionResult> Edit(byte? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
+            return View();
         }
 
-        var donvitinh = await _context.DonViTinhs.FindAsync(id);
-        if (donvitinh == null)
+        // POST: DonViTinhs/Create
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Create([Bind("TenDonViTinh")] DonViTinh item)
         {
-            return NotFound();
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.DonViTinh_Them(item);
+                    TempData["ThanhCong"] = "Đã thêm đơn vị tính.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Microsoft.Data.SqlClient.SqlException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
+            }
+            return View(item);
         }
-        return View(donvitinh);
-    }
 
-    // POST: DONVITINHS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(byte? id, [Bind("MaDonViTinh,TenDonViTinh")] DonViTinh donvitinh)
-    {
-        if (id != donvitinh.MaDonViTinh)
+        // GET: DonViTinhs/Edit/5
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Edit(byte? id)
         {
-            return NotFound();
+            if (id == null) return NotFound();
+            var item = _context.DonViTinh_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
         }
 
-        if (ModelState.IsValid)
+        // POST: DonViTinhs/Edit/5
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Edit(byte id, [Bind("MaDonViTinh,TenDonViTinh")] DonViTinh item)
+        {
+            if (id != item.MaDonViTinh) return NotFound();
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.DonViTinh_Sua(item);
+                    TempData["ThanhCong"] = "Đã cập nhật đơn vị tính.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Microsoft.Data.SqlClient.SqlException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
+            }
+            return View(item);
+        }
+
+        // GET: DonViTinhs/Delete/5
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult Delete(byte? id)
+        {
+            if (id == null) return NotFound();
+            var item = _context.DonViTinh_CT(id.Value);
+            if (item == null) return NotFound();
+            return View(item);
+        }
+
+        // POST: DonViTinhs/Delete/5
+        [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenSua)]
+        public IActionResult DeleteConfirmed(byte id)
         {
             try
             {
-                //_context.Update(donvitinh);
-                _context.DonViTinh_Sua(donvitinh);
-                await _context.SaveChangesAsync();
+                _context.DonViTinh_Xoa(new DonViTinh { MaDonViTinh = id });
+                TempData["ThanhCong"] = "Đã xóa đơn vị tính.";
             }
-            catch (DbUpdateConcurrencyException)
+            catch (Microsoft.Data.SqlClient.SqlException ex)
             {
-                if (!DonViTinhExists(donvitinh.MaDonViTinh))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                // procedure bao loi tieng Viet neu du lieu dang duoc su dung
+                TempData["Loi"] = ex.Message;
             }
             return RedirectToAction(nameof(Index));
         }
-        return View(donvitinh);
-    }
-
-    // GET: DONVITINHS/Delete/5
-    public async Task<IActionResult> Delete(byte? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
-        }
-
-        var donvitinh = await _context.DonViTinhs
-            .FirstOrDefaultAsync(m => m.MaDonViTinh == id);
-        if (donvitinh == null)
-        {
-            return NotFound();
-        }
-
-        return View(donvitinh);
-    }
-
-    // POST: DONVITINHS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(byte? id)
-    {
-        var donvitinh = await _context.DonViTinhs.FindAsync(id);
-        if (donvitinh != null)
-        {
-            //_context.DonViTinhs.Remove(donvitinh);
-            _context.DonViTinh_Xoa(donvitinh);
-        }
-
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    private bool DonViTinhExists(byte? id)
-    {
-        return _context.DonViTinhs.Any(e => e.MaDonViTinh == id);
     }
 }

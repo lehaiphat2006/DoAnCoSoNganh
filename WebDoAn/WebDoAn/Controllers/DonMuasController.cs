@@ -13,7 +13,8 @@ namespace WebDoAn.Controllers
     [Authorize]
     public class DonMuasController : Controller
     {
-        private const string QuyenSua = VaiTro.QuanTriVien + "," + VaiTro.NhanVienMuaHang;
+        //private const string QuyenSua = VaiTro.QuanTriVien + "," + VaiTro.NhanVienMuaHang;
+        private const string QuyenSua = VaiTro.NhanVienMuaHang;
         private const string QuyenDuyet = VaiTro.QuanLyCuaHang;
 
         private readonly AppDbContext _context;
@@ -200,8 +201,24 @@ namespace WebDoAn.Controllers
 
         [HttpPost, ValidateAntiForgeryToken]
         [Authorize(Roles = QuyenDuyet)]
+        //public IActionResult Huy(int id)
+        //{
+        //    return DoiTrangThai(id, new[] { "Nháp", "Chờ duyệt", "Đã duyệt" }, "Đã hủy", "Đã hủy đơn mua.");
+        //}
+        public IActionResult TraLai(int id)
+        {
+            return DoiTrangThai(id, new[] { "Chờ duyệt" }, "Nháp", "Đã trả đơn về trạng thái Nháp để nhân viên mua hàng chỉnh sửa.");
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = QuyenDuyet)]
         public IActionResult Huy(int id)
         {
+            if (_context.PhieuNhap_DS().Any(p => p.MaDonMua == id && p.TrangThai == "Đã xác nhận"))
+            {
+                TempData["Loi"] = "Không thể hủy đơn đã có phiếu nhập được xác nhận.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
             return DoiTrangThai(id, new[] { "Nháp", "Chờ duyệt", "Đã duyệt" }, "Đã hủy", "Đã hủy đơn mua.");
         }
     }

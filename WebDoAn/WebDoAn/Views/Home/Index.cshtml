@@ -1,8 +1,62 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Trang chủ";
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="py-4">
+    <h1 class="display-6">Hệ thống quản lý mua hàng và nhà cung cấp</h1>
+    <p class="text-muted">Cửa hàng thiết bị máy tính</p>
 </div>
+
+@if (User.Identity != null && User.Identity.IsAuthenticated)
+{
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Đơn mua</h5>
+                    <p class="card-text">Lập đơn, thêm sản phẩm, gửi duyệt và theo dõi trạng thái.</p>
+                    <a asp-controller="DonMuas" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Phiếu nhập</h5>
+                    <p class="card-text">Ghi nhận hàng nhà cung cấp giao về kho.</p>
+                    <a asp-controller="PhieuNhaps" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Thanh toán</h5>
+                    <p class="card-text">Ghi nhận các khoản đã trả cho nhà cung cấp.</p>
+                    <a asp-controller="ThanhToans" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Sản phẩm</h5>
+                    <p class="card-text">Danh mục sản phẩm, tồn kho và giá nhập tham khảo.</p>
+                    <a asp-controller="SanPhams" asp-action="Index" class="btn btn-outline-primary btn-sm">Mở</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Nhà cung cấp</h5>
+                    <p class="card-text">Thông tin liên hệ và điều khoản thanh toán.</p>
+                    <a asp-controller="NhaCungCaps" asp-action="Index" class="btn btn-outline-primary btn-sm">Mở</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p>Vui lòng <a asp-controller="Account" asp-action="DangNhap">đăng nhập</a> để sử dụng hệ thống.</p>
+}
