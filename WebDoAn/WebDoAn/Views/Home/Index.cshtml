@@ -8,52 +8,128 @@
 
 @if (User.Identity != null && User.Identity.IsAuthenticated)
 {
+    <p>Xin chào <strong>@User.Identity.Name</strong>. Dưới đây là các chức năng dành cho vai trò của bạn.</p>
     <div class="row g-3">
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Đơn mua</h5>
-                    <p class="card-text">Lập đơn, thêm sản phẩm, gửi duyệt và theo dõi trạng thái.</p>
-                    <a asp-controller="DonMuas" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+        @if (User.XemDonMua())
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Đơn mua</h5>
+                        <p class="card-text">Lập đơn, thêm sản phẩm, gửi duyệt và theo dõi trạng thái.</p>
+                        <a asp-controller="DonMuas" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Phiếu nhập</h5>
-                    <p class="card-text">Ghi nhận hàng nhà cung cấp giao về kho.</p>
-                    <a asp-controller="PhieuNhaps" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+        }
+        @if (User.XemPhieuNhap())
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Phiếu nhập</h5>
+                        <p class="card-text">Ghi nhận hàng nhà cung cấp giao về kho.</p>
+                        <a asp-controller="PhieuNhaps" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Thanh toán</h5>
-                    <p class="card-text">Ghi nhận các khoản đã trả cho nhà cung cấp.</p>
-                    <a asp-controller="ThanhToans" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+        }
+        @if (User.XemTonKho())
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Tồn kho</h5>
+                        <p class="card-text">Xem tồn từng sản phẩm và các sản phẩm dưới mức tối thiểu.</p>
+                        <a asp-controller="TonKho" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Sản phẩm</h5>
-                    <p class="card-text">Danh mục sản phẩm, tồn kho và giá nhập tham khảo.</p>
-                    <a asp-controller="SanPhams" asp-action="Index" class="btn btn-outline-primary btn-sm">Mở</a>
+        }
+        @if (User.XemThanhToan())
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Thanh toán</h5>
+                        <p class="card-text">Ghi nhận các khoản đã trả cho nhà cung cấp.</p>
+                        <a asp-controller="ThanhToans" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Nhà cung cấp</h5>
-                    <p class="card-text">Thông tin liên hệ và điều khoản thanh toán.</p>
-                    <a asp-controller="NhaCungCaps" asp-action="Index" class="btn btn-outline-primary btn-sm">Mở</a>
+        }
+        @if (User.XemCongNo())
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Công nợ</h5>
+                        <p class="card-text">Số còn nợ theo từng nhà cung cấp và từng đơn.</p>
+                        <a asp-controller="CongNo" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                    </div>
                 </div>
             </div>
-        </div>
+        }
+        @if (User.XemLichSuMua())
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Lịch sử mua</h5>
+                        <p class="card-text">Các lần mua trước và so sánh giá giữa nhà cung cấp.</p>
+                        <a asp-controller="BaoCao" asp-action="LichSuMua" class="btn btn-primary btn-sm">Mở</a>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (User.XemBaoCao())
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Báo cáo thống kê</h5>
+                        <p class="card-text">Mua hàng theo tháng, năm, nhà cung cấp, sản phẩm.</p>
+                        <a asp-controller="BaoCao" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (User.XemNhaCungCapSanPham())
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Nhà cung cấp</h5>
+                        <p class="card-text">Thông tin liên hệ và điều khoản thanh toán.</p>
+                        <a asp-controller="NhaCungCaps" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (User.XemNhaCungCapSanPham())
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Sản phẩm</h5>
+                        <p class="card-text">Danh mục sản phẩm, tồn kho và giá nhập tham khảo.</p>
+                        <a asp-controller="SanPhams" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (User.QuanLyNguoiDung())
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Người dùng</h5>
+                        <p class="card-text">Thêm, sửa, khóa tài khoản và gán vai trò.</p>
+                        <a asp-controller="NguoiDungs" asp-action="Index" class="btn btn-primary btn-sm">Mở</a>
+                    </div>
+                </div>
+            </div>
+        }
     </div>
 }
 else

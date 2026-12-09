@@ -16,15 +16,18 @@
         <dd class="col-sm-10">
             @Html.DisplayFor(model => model.MaLoaiHang)
         </dd>
-        <dt class = "col-sm-2">
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.TenLoaiHang)
         </dt>
-        <dd class = "col-sm-10">
+        <dd class="col-sm-10">
             @Html.DisplayFor(model => model.TenLoaiHang)
         </dd>
     </dl>
 </div>
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.MaLoaiHang">Sửa</a> |
+    @if (User.SuaDanhMuc())
+    {
+        <a asp-action="Edit" asp-route-id="@Model?.MaLoaiHang">Sửa</a><text> | </text>
+    }
     <a asp-action="Index">Trở về</a>
 </div>

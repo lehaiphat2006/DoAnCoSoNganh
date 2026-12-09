@@ -28,10 +28,11 @@ namespace WebDoAn.Controllers
             ViewBag.ReturnUrl = returnUrl;
             if (!ModelState.IsValid) return View(vm);
 
-            var user = _context.NguoiDung_TheoTen(vm.TenDangNhap.Trim());
+            // Nhap ten dang nhap HOAC email deu duoc
+            var user = TaiKhoanService.TimTheoDinhDanh(_context, vm.TenDangNhap);
             if (user == null || !MatKhau.KiemTra(vm.MatKhau, user.MatKhauMaHoa))
             {
-                ModelState.AddModelError("", "Sai tên đăng nhập hoặc mật khẩu.");
+                ModelState.AddModelError("", "Sai tên đăng nhập/email hoặc mật khẩu.");
                 return View(vm);
             }
             if (!user.KichHoat)
@@ -64,14 +65,25 @@ namespace WebDoAn.Controllers
             if (!VaiTro.DuocDangKy.Contains(vm.VaiTro))
                 ModelState.AddModelError("VaiTro", "Vai trò không hợp lệ.");
 
-            if (ModelState.IsValid && _context.NguoiDung_TheoTen(vm.TenDangNhap.Trim()) != null)
-                ModelState.AddModelError("TenDangNhap", "Tên đăng nhập đã có người dùng.");
+            vm.TenDangNhap = vm.TenDangNhap.Trim();
+            vm.Email = TaiKhoanService.ChuanHoaEmail(vm.Email);
+            vm.SoDienThoai = (vm.SoDienThoai ?? "").Trim();
+
+            if (ModelState.IsValid)
+            {
+                if (_context.NguoiDung_TheoTen(vm.TenDangNhap) != null)
+                    ModelState.AddModelError("TenDangNhap", "Tên đăng nhập đã có người dùng.");
+                if (TaiKhoanService.EmailDaCo(_context, vm.Email))
+                    ModelState.AddModelError("Email", "Email này đã được đăng ký cho tài khoản khác.");
+                if (TaiKhoanService.SoDienThoaiDaCo(_context, vm.SoDienThoai))
+                    ModelState.AddModelError("SoDienThoai", "Số điện thoại này đã được đăng ký cho tài khoản khác.");
+            }
 
             if (!ModelState.IsValid) return View(vm);
 
             var nd = new NguoiDung
             {
-                TenDangNhap = vm.TenDangNhap.Trim(),
+                TenDangNhap = vm.TenDangNhap,
                 MatKhauMaHoa = MatKhau.MaHoa(vm.MatKhau),
                 HoTen = vm.HoTen.Trim(),
                 SoDienThoai = vm.SoDienThoai,
@@ -79,7 +91,16 @@ namespace WebDoAn.Controllers
                 VaiTro = vm.VaiTro,
                 KichHoat = false            // cho Quan tri vien duyet
             };
-            _context.NguoiDung_Them(nd);
+            try
+            {
+                _context.NguoiDung_Them(nd);
+            }
+            catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+            {
+                // Chi xay ra khi hai nguoi dang ky cung luc va CSDL co index duy nhat
+                ModelState.AddModelError("", "Tên đăng nhập, email hoặc số điện thoại đã có người dùng.");
+                return View(vm);
+            }
 
             TempData["ThanhCong"] = "Đăng ký thành công. Tài khoản đang chờ Quản trị viên kích hoạt.";
             return RedirectToAction("DangNhap");
@@ -102,7 +123,7 @@ namespace WebDoAn.Controllers
         public IActionResult DoiMatKhau() => View(new DoiMatKhauViewModel());
 
         [HttpPost, Authorize, ValidateAntiForgeryToken]
-        public async Task<IActionResult>  DoiMatKhau(DoiMatKhauViewModel vm)
+        public async Task<IActionResult> DoiMatKhau(DoiMatKhauViewModel vm)
         {
             if (!ModelState.IsValid) return View(vm);
 
@@ -139,22 +160,16 @@ namespace WebDoAn.Controllers
         {
             if (!ModelState.IsValid) return View(vm);
 
-            var user = _context.NguoiDung_TheoTen(vm.TenDangNhap.Trim());
-
-            // Thong bao chung de khong lo tai khoan nao ton tai
-            bool khop = user != null
-                && !string.IsNullOrEmpty(user.Email)
-                && !string.IsNullOrEmpty(user.SoDienThoai)
-                && string.Equals(user.Email.Trim(), vm.Email.Trim(), StringComparison.OrdinalIgnoreCase)
-                && user.SoDienThoai.Trim() == vm.SoDienThoai.Trim();
-
-            if (!khop)
+            // Xac minh chi bang so dien thoai da dang ky (theo yeu cau).
+            // Luu y: khong co OTP nen ai biet SDT cua nguoi khac deu dat lai duoc mat khau cua ho.
+            var user = TaiKhoanService.TimTheoSoDienThoai(_context, vm.SoDienThoai);
+            if (user == null)
             {
-                ModelState.AddModelError("", "Thông tin không khớp với tài khoản nào. Hãy liên hệ Quản trị viên để được đặt lại mật khẩu.");
+                ModelState.AddModelError("SoDienThoai", "Số điện thoại này chưa được đăng ký trong hệ thống.");
                 return View(vm);
             }
 
-            _context.NguoiDung_DoiMatKhau(user!.MaNguoiDung, MatKhau.MaHoa(vm.MatKhauMoi));
+            _context.NguoiDung_DoiMatKhau(user.MaNguoiDung, MatKhau.MaHoa(vm.MatKhauMoi));
             TempData["ThanhCong"] = "Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.";
             return RedirectToAction("DangNhap");
         }

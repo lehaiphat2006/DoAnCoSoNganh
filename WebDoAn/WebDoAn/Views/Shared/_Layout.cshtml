@@ -11,7 +11,7 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-xl navbar-toggleable-xl navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">WebDoAn</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
@@ -28,58 +28,62 @@
                         </li>
                     </ul>
                 </div> *@
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div class="navbar-collapse collapse d-xl-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                            <a class="nav-link text-dark text-nowrap" asp-controller="Home" asp-action="Index">Trang chủ</a>
                         </li>
 
+                        @* Moi vai tro chi thay chuc nang cua minh. Sua quyen o Services/Quyen.cs *@
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="NhaCungCaps" asp-action="Index">Nhà Cung Cấp</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="LoaiHangs" asp-action="Index">Loại Hàng</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="DonViTinhs" asp-action="Index">Đơn Vị Tính</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="SanPhams" asp-action="Index">Sản Phẩm</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="ThuongHieus" asp-action="Index">Thương Hiệu</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="DonMuas" asp-action="Index">Đơn Mua</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="PhieuNhaps" asp-action="Index">Phiếu Nhập</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="ThanhToans" asp-action="Index">Thanh Toán</a>
-                            </li>
-                            @if (User.IsInRole(VaiTro.QuanLyCuaHang) || User.IsInRole(VaiTro.NhanVienMuaHang))
+                            @if (User.XemNhaCungCapSanPham())
                             {
-                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="CongNo" asp-action="Index">Công Nợ</a></li>
-                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="BaoCao" asp-action="LichSuMua">Lịch Sử Mua</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="NhaCungCaps" asp-action="Index">Nhà Cung Cấp</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="SanPhams" asp-action="Index">Sản Phẩm</a></li>
                             }
-                            @if (User.IsInRole(VaiTro.QuanLyCuaHang))
+                            @if (User.XemDanhMuc())
                             {
-                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="BaoCao" asp-action="Index">Báo Cáo</a></li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-dark text-nowrap" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Danh Mục</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="LoaiHangs" asp-action="Index">Loại Hàng</a></li>
+                                        <li><a class="dropdown-item" asp-controller="ThuongHieus" asp-action="Index">Thương Hiệu</a></li>
+                                        <li><a class="dropdown-item" asp-controller="DonViTinhs" asp-action="Index">Đơn Vị Tính</a></li>
+                                    </ul>
+                                </li>
                             }
-                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                            @if (User.XemDonMua())
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="DonMuas" asp-action="Index">Đơn Mua</a></li>
+                            }
+                            @if (User.XemPhieuNhap())
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="PhieuNhaps" asp-action="Index">Phiếu Nhập</a></li>
+                            }
+                            @if (User.XemTonKho())
                             {
                                 <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="TonKho" asp-action="Index">Tồn Kho</a></li>
                             }
-
-
-                            @if (User.IsInRole("Quản trị viên"))
+                            @if (User.XemThanhToan())
                             {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="NguoiDungs" asp-action="Index">Người dùng</a>
-                                </li>
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="ThanhToans" asp-action="Index">Thanh Toán</a></li>
+                            }
+                            @if (User.XemCongNo())
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="CongNo" asp-action="Index">Công Nợ</a></li>
+                            }
+                            @if (User.XemLichSuMua())
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="BaoCao" asp-action="LichSuMua">Lịch Sử Mua</a></li>
+                            }
+                            @if (User.XemBaoCao())
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="BaoCao" asp-action="Index">Báo Cáo</a></li>
+                            }
+                            @if (User.QuanLyNguoiDung())
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark text-nowrap" asp-controller="NguoiDungs" asp-action="Index">Người Dùng</a></li>
                             }
                         }
                     </ul>

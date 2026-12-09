@@ -19,12 +19,12 @@
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                     <div class="mb-3">
                         <label asp-for="TenDangNhap" class="form-label"></label>
-                        <input asp-for="TenDangNhap" class="form-control" autofocus />
+                        <input asp-for="TenDangNhap" class="form-control" placeholder="Tên đăng nhập hoặc email" autocomplete="username" autofocus />
                         <span asp-validation-for="TenDangNhap" class="text-danger"></span>
                     </div>
                     <div class="mb-3">
                         <label asp-for="MatKhau" class="form-label"></label>
-                        <input asp-for="MatKhau" class="form-control" />
+                        <input asp-for="MatKhau" class="form-control" autocomplete="current-password" />
                         <span asp-validation-for="MatKhau" class="text-danger"></span>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>

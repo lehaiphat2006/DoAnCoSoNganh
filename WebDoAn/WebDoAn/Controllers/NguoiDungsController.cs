@@ -17,7 +17,7 @@ public class NguoiDungsController : Controller
     }
 
     // GET: NGUOIDUNGS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         return View(_context.NguoiDung_DS());
     }
@@ -58,6 +58,14 @@ public class NguoiDungsController : Controller
             ModelState.AddModelError("", "Mật khẩu phải có ít nhất 6 ký tự.");
         if (_context.NguoiDung_TheoTen(nguoidung.TenDangNhap?.Trim() ?? "") != null)
             ModelState.AddModelError("TenDangNhap", "Tên đăng nhập đã tồn tại.");
+        nguoidung.Email = TaiKhoanService.ChuanHoaEmail(nguoidung.Email);
+        nguoidung.SoDienThoai = (nguoidung.SoDienThoai ?? "").Trim();
+        if (nguoidung.TenDangNhap != null && nguoidung.TenDangNhap.Contains('@'))
+            ModelState.AddModelError("TenDangNhap", "Tên đăng nhập không được chứa ký tự @ (để phân biệt với email khi đăng nhập).");
+        if (TaiKhoanService.EmailDaCo(_context, nguoidung.Email))
+            ModelState.AddModelError("Email", "Email này đã được dùng cho tài khoản khác.");
+        if (TaiKhoanService.SoDienThoaiDaCo(_context, nguoidung.SoDienThoai))
+            ModelState.AddModelError("SoDienThoai", "Số điện thoại này đã được dùng cho tài khoản khác.");
         if (ModelState.IsValid)
         {
             //_context.Add(nguoidung);
@@ -156,6 +164,15 @@ public class NguoiDungsController : Controller
         {
             ModelState.AddModelError("", "Hệ thống phải còn ít nhất một Quản trị viên đang hoạt động.");
         }
+
+        nguoidung.Email = TaiKhoanService.ChuanHoaEmail(nguoidung.Email);
+        nguoidung.SoDienThoai = (nguoidung.SoDienThoai ?? "").Trim();
+        if (nguoidung.TenDangNhap != null && nguoidung.TenDangNhap.Contains('@'))
+            ModelState.AddModelError("TenDangNhap", "Tên đăng nhập không được chứa ký tự @ (để phân biệt với email khi đăng nhập).");
+        if (TaiKhoanService.EmailDaCo(_context, nguoidung.Email, nguoidung.MaNguoiDung))
+            ModelState.AddModelError("Email", "Email này đã được dùng cho tài khoản khác.");
+        if (TaiKhoanService.SoDienThoaiDaCo(_context, nguoidung.SoDienThoai, nguoidung.MaNguoiDung))
+            ModelState.AddModelError("SoDienThoai", "Số điện thoại này đã được dùng cho tài khoản khác.");
 
         if (ModelState.IsValid)
         {

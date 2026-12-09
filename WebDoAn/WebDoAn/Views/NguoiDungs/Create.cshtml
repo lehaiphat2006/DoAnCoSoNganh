@@ -1,8 +1,7 @@
-
 @model WebDoAn.Models.NguoiDung
 
 @{
-    
+
     ViewData["Title"] = "Create";
 }
 
@@ -66,7 +65,7 @@
                 <select asp-for="VaiTro" asp-items="@(new SelectList(LuaChon.VaiTro))" class="form-control"></select>
                 <span asp-validation-for="VaiTro" class="text-danger"></span>
             </div>
-            <select asp-for="VaiTro" asp-items="@(new SelectList(LuaChon.VaiTro))" class="form-control"></select>
+
 
             <div class="form-group">
                 <label asp-for="KichHoat" class="control-label"></label>

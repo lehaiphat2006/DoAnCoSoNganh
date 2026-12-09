@@ -173,3 +173,23 @@ INSERT INTO NguoiDung(MaNguoiDung,TenDangNhap, MatKhauMaHoa, HoTen, VaiTro, Kich
 END
 GO
 SELECT MaNguoiDung, TenDangNhap, HoTen, VaiTro, KichHoat FROM NguoiDung;
+
+-- B1. Xem co du lieu cu bi trung hoac thieu khong (phai xu ly truoc khi tao index)
+SELECT Email, COUNT(*) AS SoLan FROM NguoiDung WHERE Email IS NOT NULL GROUP BY Email HAVING COUNT(*) > 1;
+SELECT SoDienThoai, COUNT(*) AS SoLan FROM NguoiDung WHERE SoDienThoai IS NOT NULL GROUP BY SoDienThoai HAVING COUNT(*) > 1;
+SELECT MaNguoiDung, TenDangNhap, Email, SoDienThoai FROM NguoiDung WHERE Email IS NULL OR SoDienThoai IS NULL;
+
+-- B2. Bo sung email / so dien thoai cho tai khoan cu (sua gia tri cho dung nguoi that), vi du:
+-- UPDATE NguoiDung SET Email = N'admin@gmail.com', SoDienThoai = N'0900000001' WHERE TenDangNhap = N'admin';
+
+-- B2b. Sau khi MOI tai khoan da co email va so dien thoai, bat buoc khong duoc de trong (khop bao cao)
+ ALTER TABLE NguoiDung ALTER COLUMN Email varchar(100) NOT NULL;
+ ALTER TABLE NguoiDung ALTER COLUMN SoDienThoai varchar(15) NOT NULL;
+
+-- B3. Moi email / so dien thoai chi thuoc ve mot tai khoan
+CREATE UNIQUE INDEX UX_NguoiDung_Email ON NguoiDung(Email) WHERE Email IS NOT NULL;
+CREATE UNIQUE INDEX UX_NguoiDung_SoDienThoai ON NguoiDung(SoDienThoai) WHERE SoDienThoai IS NOT NULL;
+
+-- B4. Rang buoc dinh dang so dien thoai o CSDL (10 chu so, bat dau bang 0)
+ALTER TABLE NguoiDung WITH NOCHECK ADD CONSTRAINT CK_NguoiDung_SoDienThoai
+  CHECK (SoDienThoai IS NULL OR (LEN(SoDienThoai) = 10 AND SoDienThoai NOT LIKE '%[^0-9]%' AND SoDienThoai LIKE '0%'));

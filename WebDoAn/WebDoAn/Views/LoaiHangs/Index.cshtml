@@ -6,9 +6,10 @@
 
 <h1>Loại Hàng</h1>
 
-<p>
-    <a asp-action="Create">Tạo mới</a>
-</p>
+@if (User.SuaDanhMuc())
+{
+    <p><a asp-action="Create" class="btn btn-primary">Tạo mới</a></p>
+}
 <table class="table">
     <thead>
         <tr>
@@ -22,20 +23,23 @@
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
+        @foreach (var item in Model)
+        {
+            <tr>
                 <td>
                     @Html.DisplayFor(model => item.MaLoaiHang)
                 </td>
-            <td>
-                @Html.DisplayFor(model => item.TenLoaiHang)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.MaLoaiHang">Sửa</a> |
-                <a asp-action="Details" asp-route-id="@item.MaLoaiHang">Chi tiết</a> |
-                <a asp-action="Delete" asp-route-id="@item.MaLoaiHang">Xóa</a>
-            </td>
-        </tr>
-}
+                <td>
+                    @Html.DisplayFor(model => item.TenLoaiHang)
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.MaLoaiHang">Chi tiết</a>
+                    @if (User.SuaDanhMuc())
+                    {
+                        <text> | </text><a asp-action="Edit" asp-route-id="@item.MaLoaiHang">Sửa</a><text> | </text><a asp-action="Delete" asp-route-id="@item.MaLoaiHang">Xóa</a>
+                    }
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

@@ -22,10 +22,13 @@ namespace WebDoAn.Models
         [StringLength(100)]
         [DisplayName("Họ Tên")]
         public string HoTen { get; set; }
-        [StringLength(15)]
+        [Required(ErrorMessage = "Nhập số điện thoại")]
+        [RegularExpression(DinhDang.SoDienThoai, ErrorMessage = DinhDang.SoDienThoaiLoi)]
         [DisplayName("Số Điện Thoại")]
         public string? SoDienThoai { get; set; }
+        [Required(ErrorMessage = "Nhập email")]
         [StringLength(100)]
+        [RegularExpression(DinhDang.Email, ErrorMessage = DinhDang.EmailLoi)]
         [DisplayName("Email")]
         public string? Email { get; set; }
         [Required]

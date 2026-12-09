@@ -5,10 +5,19 @@ namespace WebDoAn.Models
     //public class AuthViewModel
     //{
     //}
+    // Quy tac dinh dang dung chung (dang ky, quen mat khau, quan tri vien them/sua nguoi dung)
+    public static class DinhDang
+    {
+        public const string Email = @"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$";
+        public const string EmailLoi = "Email không đúng định dạng (ví dụ: ten@gmail.com)";
+        public const string SoDienThoai = @"^0\d{9}$";
+        public const string SoDienThoaiLoi = "Số điện thoại gồm đúng 10 chữ số và bắt đầu bằng 0";
+    }
+
     public class DangNhapViewModel
     {
-        [Required(ErrorMessage = "Nhập tên đăng nhập")]
-        [Display(Name = "Tên đăng nhập")]
+        [Required(ErrorMessage = "Nhập tên đăng nhập hoặc email")]
+        [Display(Name = "Tên đăng nhập hoặc Email")]
         public string TenDangNhap { get; set; } = "";
 
         [Required(ErrorMessage = "Nhập mật khẩu")]
@@ -42,13 +51,16 @@ namespace WebDoAn.Models
         [Display(Name = "Nhập lại mật khẩu")]
         public string XacNhanMatKhau { get; set; } = "";
 
-        [StringLength(15)]
+        [Required(ErrorMessage = "Nhập số điện thoại")]
+        [RegularExpression(DinhDang.SoDienThoai, ErrorMessage = DinhDang.SoDienThoaiLoi)]
         [Display(Name = "Số điện thoại")]
-        public string? SoDienThoai { get; set; }
+        public string SoDienThoai { get; set; } = "";
 
+        [Required(ErrorMessage = "Nhập email")]
         [StringLength(100)]
-        [EmailAddress(ErrorMessage = "Email không hợp lệ")]
-        public string? Email { get; set; }
+        [RegularExpression(DinhDang.Email, ErrorMessage = DinhDang.EmailLoi)]
+        [Display(Name = "Email")]
+        public string Email { get; set; } = "";
 
         [Required(ErrorMessage = "Chọn vai trò")]
         [Display(Name = "Vai trò")]
@@ -77,16 +89,9 @@ namespace WebDoAn.Models
 
     public class QuenMatKhauViewModel
     {
-        [Required(ErrorMessage = "Nhập tên đăng nhập")]
-        [Display(Name = "Tên đăng nhập")]
-        public string TenDangNhap { get; set; } = "";
-
-        [Required(ErrorMessage = "Nhập email đã đăng ký")]
-        [EmailAddress(ErrorMessage = "Email không hợp lệ")]
-        public string Email { get; set; } = "";
-
         [Required(ErrorMessage = "Nhập số điện thoại đã đăng ký")]
-        [Display(Name = "Số điện thoại")]
+        [RegularExpression(DinhDang.SoDienThoai, ErrorMessage = DinhDang.SoDienThoaiLoi)]
+        [Display(Name = "Số điện thoại đã đăng ký")]
         public string SoDienThoai { get; set; } = "";
 
         [Required(ErrorMessage = "Nhập mật khẩu mới")]
